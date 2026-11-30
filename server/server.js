@@ -48,12 +48,23 @@ app.use((err, _req, res, _next) => {
   res.status(400).json({ error: err.message || 'Request failed.' });
 });
 
-async function start() {
-  await connectDB();
-  await initStore();
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[CivicPin Server] Running on http://0.0.0.0:${PORT}`);
+let initPromise = null;
+function ensureInitialized() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await connectDB();
+      await initStore();
+    })();
+  }
+  return initPromise;
+}
+
+if (require.main === module) {
+  ensureInitialized().then(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`[CivicPin Server] Running on http://0.0.0.0:${PORT}`);
+    });
   });
 }
 
-start();
+module.exports = { app, ensureInitialized };

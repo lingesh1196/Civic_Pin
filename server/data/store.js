@@ -6,7 +6,9 @@ const Issue = require('../models/Issue');
 const { getIsMongoConnected } = require('../config/db');
 const { getSeedData } = require('./seed');
 
-const DB_FILE = path.join(__dirname, 'db.json');
+const DB_FILE = process.env.VERCEL
+  ? '/tmp/civicpin-db.json'
+  : path.join(__dirname, 'db.json');
 
 let memoryDb = { users: [], issues: [] };
 
