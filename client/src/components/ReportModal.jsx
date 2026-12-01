@@ -14,11 +14,43 @@ export default function ReportModal({ onClose, onCreated }) {
   const [photo, setPhoto] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
 
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
   const markerRef = useRef(null);
+  const skipForwardGeocodeRef = useRef(false);
+
+  async function reverseGeocode(lat, lng) {
+    setLocating(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`
+      );
+      const data = await res.json();
+      if (data?.address) {
+        const a = data.address;
+        const parts = [
+          a.road || a.pedestrian || a.amenity || a.building,
+          a.suburb || a.neighbourhood || a.village || a.town,
+          a.city || a.county || a.state_district,
+        ].filter(Boolean);
+        const formatted = parts.length > 0 ? parts.join(', ') : data.display_name;
+        if (formatted) {
+          skipForwardGeocodeRef.current = true;
+          setAddress(formatted);
+        }
+      } else if (data?.display_name) {
+        skipForwardGeocodeRef.current = true;
+        setAddress(data.display_name);
+      }
+    } catch {
+      // ignore network error; user can still type address manually
+    } finally {
+      setLocating(false);
+    }
+  }
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -37,8 +69,11 @@ export default function ReportModal({ onClose, onCreated }) {
 
     map.on('click', (e) => {
       const { lat, lng } = e.latlng;
-      marker.setLatLng([lat, lng]);
-      setCoords({ lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) });
+      const roundedLat = Number(lat.toFixed(5));
+      const roundedLng = Number(lng.toFixed(5));
+      marker.setLatLng([roundedLat, roundedLng]);
+      setCoords({ lat: roundedLat, lng: roundedLng });
+      reverseGeocode(roundedLat, roundedLng);
     });
 
     mapRef.current = map;
@@ -50,6 +85,43 @@ export default function ReportModal({ onClose, onCreated }) {
       markerRef.current = null;
     };
   }, []);
+
+  // Forward geocode: when user types an address, automatically locate it on the map
+  useEffect(() => {
+    if (skipForwardGeocodeRef.current) {
+      skipForwardGeocodeRef.current = false;
+      return;
+    }
+    const query = address.trim();
+    if (query.length < 3) return;
+
+    const timer = setTimeout(async () => {
+      setLocating(true);
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
+        );
+        const results = await res.json();
+        if (Array.isArray(results) && results.length > 0) {
+          const lat = Number(parseFloat(results[0].lat).toFixed(5));
+          const lng = Number(parseFloat(results[0].lon).toFixed(5));
+          setCoords({ lat, lng });
+          if (markerRef.current) {
+            markerRef.current.setLatLng([lat, lng]);
+          }
+          if (mapRef.current) {
+            mapRef.current.setView([lat, lng], 15, { animate: true });
+          }
+        }
+      } catch {
+        // ignore network error
+      } finally {
+        setLocating(false);
+      }
+    }, 700);
+
+    return () => clearTimeout(timer);
+  }, [address]);
 
   function handleFileChange(e) {
     const file = e.target.files?.[0];
@@ -166,13 +238,21 @@ export default function ReportModal({ onClose, onCreated }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Location Address *</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-sm font-medium text-slate-700">Location Address *</label>
+              {locating && (
+                <span className="text-xs text-emerald-700 flex items-center gap-1">
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                  Syncing with map...
+                </span>
+              )}
+            </div>
             <input
               type="text"
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              placeholder="Street name, landmark, neighborhood"
+              placeholder="Type street/area to locate on map, or click the map below"
               className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
