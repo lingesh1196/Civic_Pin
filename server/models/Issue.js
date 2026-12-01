@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const commentSchema = new mongoose.Schema({
+  _id: { type: String, default: () => new mongoose.Types.ObjectId().toString() },
   userId: { type: String, required: true },
   userName: { type: String, required: true },
   userRole: { type: String, enum: ['citizen', 'admin'], default: 'citizen' },

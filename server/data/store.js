@@ -1,10 +1,19 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Issue = require('../models/Issue');
 const { getIsMongoConnected } = require('../config/db');
 const { getSeedData } = require('./seed');
+
+function isValidObjectId(id) {
+  return mongoose.Types.ObjectId.isValid(id);
+}
+
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 const DB_FILE = process.env.VERCEL
   ? '/tmp/civicpin-db.json'
@@ -35,13 +44,27 @@ async function initStore() {
     const userCount = await User.countDocuments();
     if (userCount === 0) {
       const seed = getSeedData();
+      const userIdMap = {};
       for (const u of seed.users) {
         const { _id, ...rest } = u;
-        await User.create(rest);
+        const created = await User.create(rest);
+        userIdMap[_id] = String(created._id);
       }
       for (const issue of seed.issues) {
         const { _id, ...rest } = issue;
-        await Issue.create(rest);
+        const mappedIssue = {
+          ...rest,
+          reportedBy: {
+            ...rest.reportedBy,
+            userId: userIdMap[rest.reportedBy?.userId] || rest.reportedBy?.userId,
+          },
+          upvotes: (rest.upvotes || []).map((uid) => userIdMap[uid] || uid),
+          comments: (rest.comments || []).map((c) => ({
+            ...c,
+            userId: userIdMap[c.userId] || c.userId,
+          })),
+        };
+        await Issue.create(mappedIssue);
       }
       console.log('[Store] Seeded MongoDB with initial demo accounts and civic issues.');
     }
@@ -62,6 +85,7 @@ async function findUserByEmail(email) {
 
 async function findUserById(id) {
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(id)) return null;
     return User.findById(id).lean();
   }
   return memoryDb.users.find((u) => String(u._id) === String(id)) || null;
@@ -93,7 +117,7 @@ async function listIssues({ status, category, search, sort } = {}) {
     if (status && status !== 'All') query.status = status;
     if (category && category !== 'All') query.category = category;
     if (search) {
-      const regex = new RegExp(search, 'i');
+      const regex = new RegExp(escapeRegex(search), 'i');
       query.$or = [
         { title: regex },
         { description: regex },
@@ -135,6 +159,7 @@ async function listIssues({ status, category, search, sort } = {}) {
 
 async function findIssueById(id) {
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(id)) return null;
     return Issue.findById(id).lean();
   }
   return memoryDb.issues.find((i) => String(i._id) === String(id)) || null;
@@ -168,6 +193,7 @@ async function createIssue(data) {
 async function toggleUpvote(issueId, userId) {
   const uid = String(userId);
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return null;
     const issue = await Issue.findById(issueId);
     if (!issue) return null;
     const idx = issue.upvotes.indexOf(uid);
@@ -194,6 +220,7 @@ async function toggleUpvote(issueId, userId) {
 
 async function addComment(issueId, comment) {
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return null;
     const issue = await Issue.findById(issueId);
     if (!issue) return null;
     issue.comments.push(comment);
@@ -215,6 +242,7 @@ async function addComment(issueId, comment) {
 async function updateIssueAdmin(issueId, updates, adminName) {
   const { status, priority, department, resolutionNote } = updates;
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return null;
     const issue = await Issue.findById(issueId);
     if (!issue) return null;
     const statusChanged = status && status !== issue.status;
@@ -255,6 +283,7 @@ async function updateIssueAdmin(issueId, updates, adminName) {
 
 async function deleteIssue(issueId) {
   if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return false;
     const res = await Issue.findByIdAndDelete(issueId);
     return Boolean(res);
   }
