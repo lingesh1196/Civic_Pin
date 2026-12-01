@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Send,
   ShieldCheck,
+  Trash2,
 } from 'lucide-react';
 import { StatusBadge, PriorityBadge, timeAgo } from './StatusBadge';
 import { apiRequest } from '../api/client';
@@ -47,6 +48,18 @@ export default function IssueDetailModal({ issue, user, onClose, onIssueUpdated,
       onIssueUpdated(data.issue);
     } finally {
       setPosting(false);
+    }
+  }
+
+  async function handleDeleteComment(commentId) {
+    if (!window.confirm('Delete this comment?')) return;
+    try {
+      const data = await apiRequest(`/api/issues/${issue._id}/comments/${commentId}`, {
+        method: 'DELETE',
+      });
+      onIssueUpdated(data.issue);
+    } catch (err) {
+      alert(err.message || 'Failed to delete comment.');
     }
   }
 
@@ -178,7 +191,19 @@ export default function IssueDetailModal({ issue, user, onClose, onIssueUpdated,
                         </span>
                       )}
                     </span>
-                    <span className="text-xs text-slate-400">{timeAgo(c.createdAt)}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-slate-400">{timeAgo(c.createdAt)}</span>
+                      {user?.role === 'admin' && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteComment(c._id)}
+                          title="Delete comment"
+                          className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <p className="text-slate-700">{c.text}</p>
                 </div>
