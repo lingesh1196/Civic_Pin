@@ -5,12 +5,14 @@ import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../api/client';
 import { StatusBadge, PriorityBadge, formatTicketId, timeAgo } from '../components/StatusBadge';
 import IssueDetailModal from '../components/IssueDetailModal';
+import IssueMap from '../components/IssueMap';
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
   const [issues, setIssues] = useState([]);
   const [stats, setStats] = useState(null);
   const [statusFilter, setStatusFilter] = useState('All');
+  const [showMap, setShowMap] = useState(true);
   const [editing, setEditing] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -121,10 +123,34 @@ export default function AdminDashboard() {
             </button>
           ))}
         </div>
-        <span className="text-xs text-[#6D746F]">
-          Showing {filteredIssues.length} {filteredIssues.length === 1 ? 'report' : 'reports'}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-[#6D746F]">
+            Showing {filteredIssues.length} {filteredIssues.length === 1 ? 'report' : 'reports'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowMap((v) => !v)}
+            className={`px-3 py-1 rounded-md border text-xs font-medium cursor-pointer transition-colors ${
+              showMap
+                ? 'bg-[#1C211E] text-white border-[#1C211E]'
+                : 'bg-white text-[#1C211E] border-[#DDD6CB] hover:border-[#1C211E]'
+            }`}
+          >
+            {showMap ? 'Hide overview map' : 'Show overview map'}
+          </button>
+        </div>
       </div>
+
+      {/* Admin Overview Map */}
+      {showMap && (
+        <div className="mb-2">
+          <IssueMap
+            issues={filteredIssues}
+            onSelectIssue={(issue) => setViewing(issue)}
+            height="320px"
+          />
+        </div>
+      )}
 
       {/* Flat Hairline-Divided Queue (Zero Horizontal Scroll) */}
       <div className="divide-y divide-[#E3DDD3] border-t border-b border-[#E3DDD3]">

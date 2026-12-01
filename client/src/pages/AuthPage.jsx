@@ -9,6 +9,7 @@ export default function AuthPage() {
   const [roleTab, setRoleTab] = useState('citizen'); // 'citizen' | 'admin'
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
   const [neighborhood, setNeighborhood] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +25,7 @@ export default function AuthPage() {
       if (mode === 'login' || roleTab === 'admin') {
         loggedIn = await login(email, password);
       } else {
-        loggedIn = await register({ name, email, password, neighborhood });
+        loggedIn = await register({ name, email, phone, password, neighborhood });
       }
       navigate(loggedIn.role === 'admin' ? '/admin' : '/');
     } catch (err) {
@@ -94,13 +95,24 @@ export default function AuthPage() {
         {roleTab === 'citizen' && mode === 'register' && (
           <>
             <div>
-              <label className="block text-sm font-medium text-[#1C211E] mb-1">Full name</label>
+              <label className="block text-sm font-medium text-[#1C211E] mb-1">Full name *</label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Arjun Karthik"
+                className="w-full px-3 py-2 rounded-md bg-white border border-[#DDD6CB] text-sm focus:outline-none focus:border-[#1C211E]"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-[#1C211E] mb-1">Phone number *</label>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g., +91 98765 43210"
                 className="w-full px-3 py-2 rounded-md bg-white border border-[#DDD6CB] text-sm focus:outline-none focus:border-[#1C211E]"
               />
             </div>

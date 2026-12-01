@@ -29,10 +29,10 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function register({ name, email, password, neighborhood }) {
+  async function register({ name, email, password, neighborhood, phone }) {
     const data = await apiRequest('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ name, email, password, neighborhood }),
+      body: JSON.stringify({ name, email, password, neighborhood, phone }),
     });
     setToken(data.token);
     setUser(data.user);

@@ -12,14 +12,15 @@ function sanitizeUser(u) {
     email: u.email,
     role: u.role,
     neighborhood: u.neighborhood || 'Central District',
+    phone: u.phone || '',
   };
 }
 
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, neighborhood } = req.body;
-    if (!name || !email || !password) {
-      return res.status(400).json({ error: 'Name, email, and password are required.' });
+    const { name, email, password, neighborhood, phone } = req.body;
+    if (!name || !email || !password || !phone || !phone.trim()) {
+      return res.status(400).json({ error: 'Name, email, phone number, and password are required.' });
     }
     if (password.length < 6) {
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
@@ -37,6 +38,7 @@ router.post('/register', async (req, res) => {
       passwordHash,
       role: 'citizen',
       neighborhood: neighborhood?.trim() || 'Central District',
+      phone: phone.trim(),
     });
 
     const token = signToken(user);
