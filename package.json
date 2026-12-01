@@ -1,14 +1,13 @@
 {
   "name": "civic-pin",
-  "version": "1.0.0",
-  "description": "CivicPin — MERN platform for reporting, upvoting, and resolving local civic issues",
+  "version": "2.0.0",
+  "description": "CivicPin — platform for reporting, upvoting, and resolving local civic issues",
   "private": true,
+  "main": "server/server.js",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
-    "dev:server": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "build": "npm --prefix client run build",
-    "start": "npm --prefix server start"
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js",
+    "seed": "node server/scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -18,5 +17,8 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

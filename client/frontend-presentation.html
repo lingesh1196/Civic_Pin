@@ -250,14 +250,14 @@
       <!-- SCENE 1: FRONTEND INTRO -->
       <section class="scene active" data-ms="8000">
         <div class="badge anim d1">CIVICPIN · FRONTEND ARCHITECTURE</div>
-        <h1 class="anim d2"><span style="color: var(--accent)">React 18</span> + Vite Frontend</h1>
+        <h1 class="anim d2"><span style="color: var(--accent)">Vanilla JS</span> + Native ES Modules</h1>
         <p class="sub anim d3">
-          A fast, responsive, editorial-style civic bulletin built with React, Tailwind CSS, React Router, and interactive Leaflet maps.
+          A fast, responsive, editorial-style civic bulletin built with plain HTML, one hand-written CSS file, native ES modules, and interactive Leaflet maps — no build step.
         </p>
         <div class="flow anim d4">
           <div class="step active-box">
             <div class="k">MY PART (FRONTEND)</div>
-            <div class="v">React SPA (client/)</div>
+            <div class="v">Static client (client/)</div>
             <div class="d">Pages, Modals, Map &amp; State</div>
           </div>
           <span class="arrow">⇄</span>
@@ -276,18 +276,18 @@
       <!-- SCENE 2: PAGES & ROUTING -->
       <section class="scene" data-ms="9000">
         <div class="badge anim d1">01 · PAGES &amp; USER EXPERIENCE</div>
-        <h2 class="anim d2">Three Clean Views with React Router</h2>
+        <h2 class="anim d2">Three Clean Views with Hash Routing</h2>
         <div class="grid-2">
           <div class="card accent anim d2">
-            <h3>📰 Home Feed (<span class="mono">HomePage.jsx</span>)</h3>
+            <h3>📰 Home Feed (<span class="mono">pages/home.js</span>)</h3>
             <p>Browse local issues, filter by status or category, search by street, sort by upvotes, and toggle the Leaflet street map.</p>
           </div>
           <div class="card accent anim d3">
-            <h3>🛡️ Admin Console (<span class="mono">AdminDashboard.jsx</span>)</h3>
+            <h3>🛡️ Admin Console (<span class="mono">pages/admin.js</span>)</h3>
             <p>Operations table with photo previews, inline status dropdown, official notes, comment viewer, and delete controls.</p>
           </div>
           <div class="card anim d4">
-            <h3>🔑 Role-Based Auth (<span class="mono">AuthPage.jsx</span>)</h3>
+            <h3>🔑 Role-Based Auth (<span class="mono">pages/auth.js</span>)</h3>
             <p>Dedicated Citizen &amp; Admin sign-in tabs with one-click demo fill and persistent JWT session via <span class="mono">AuthContext</span>.</p>
           </div>
           <div class="card anim d5">
@@ -307,7 +307,7 @@
             <p>Clicking upvote calls <span class="mono">POST /api/issues/:id/upvote</span> and immediately re-sorts the feed by priority.</p>
           </div>
           <div class="card anim d3">
-            <h3>🗺️ Leaflet Street Map (<span class="mono">IssueMap.jsx</span>)</h3>
+            <h3>🗺️ Leaflet Street Map (<span class="mono">map.js</span>)</h3>
             <p>Color-coded pins (Open, In Progress, Resolved) on OpenStreetMap tiles with clickable popups.</p>
           </div>
           <div class="card anim d4">

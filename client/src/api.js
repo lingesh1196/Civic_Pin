@@ -1,3 +1,4 @@
+// Thin fetch wrapper — JWT in the Authorization header, no caching.
 const TOKEN_KEY = 'civicpin_token';
 
 export function getToken() {
@@ -5,11 +6,8 @@ export function getToken() {
 }
 
 export function setToken(token) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-  }
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
 }
 
 export async function apiRequest(path, options = {}) {
@@ -22,13 +20,9 @@ export async function apiRequest(path, options = {}) {
     ...(options.headers || {}),
   };
 
-  const res = await fetch(path, {
-    cache: 'no-store',
-    ...options,
-    headers,
-  });
-
+  const res = await fetch(path, { cache: 'no-store', ...options, headers });
   const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }

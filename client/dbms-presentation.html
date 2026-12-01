@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CivicPin — Backend Presentation</title>
+    <title>CivicPin — Database (DBMS) Presentation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -17,10 +17,9 @@
         --border: rgba(255, 255, 255, 0.12);
         --ink: #f8fafc;
         --muted: #94a3b8;
-        --accent: #f97316;
+        --accent: #10b981;
         --blue: #38bdf8;
-        --green: #10b981;
-        --red: #f43f5e;
+        --warm: #f97316;
       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -66,11 +65,7 @@
         to { transform: translate(50px, 35px); }
       }
 
-      .stage {
-        position: relative;
-        flex: 1;
-        z-index: 2;
-      }
+      .stage { position: relative; flex: 1; z-index: 2; }
 
       .scene {
         position: absolute;
@@ -85,12 +80,7 @@
         transform: translateY(24px) scale(0.98);
         transition: opacity 0.55s ease, transform 0.55s ease;
       }
-
-      .scene.active {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translateY(0) scale(1);
-      }
+      .scene.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
 
       .anim {
         opacity: 0;
@@ -110,8 +100,8 @@
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--accent);
-        background: rgba(249, 115, 22, 0.14);
-        border: 1px solid rgba(249, 115, 22, 0.35);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.35);
         padding: 6px 14px;
         border-radius: 999px;
         margin-bottom: 18px;
@@ -147,7 +137,7 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px;
         width: 100%;
-        max-width: 940px;
+        max-width: 960px;
         margin-top: 32px;
       }
 
@@ -157,22 +147,19 @@
         border-radius: 18px;
         padding: 22px 24px;
       }
+      .card.accent { border-color: rgba(16, 185, 129, 0.5); }
 
-      .card.accent { border-color: rgba(249, 115, 22, 0.5); }
-      .card.green { border-color: rgba(16, 185, 129, 0.5); }
-      .card.red { border-color: rgba(244, 63, 94, 0.5); }
+      .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+      .card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
 
-      .card h3 {
-        font-size: 18px;
-        font-weight: 700;
-        margin-bottom: 8px;
+      .schema {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        color: #cbd5e1;
+        line-height: 1.7;
+        margin-top: 6px;
       }
-
-      .card p {
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.55;
-      }
+      .schema span { color: var(--accent); }
 
       .flow {
         display: flex;
@@ -194,7 +181,7 @@
       }
       .step.active-box {
         border-color: var(--accent);
-        background: rgba(249, 115, 22, 0.1);
+        background: rgba(16, 185, 129, 0.1);
       }
       .step .k {
         font-family: 'JetBrains Mono', monospace;
@@ -269,111 +256,117 @@
     <div class="glow g2"></div>
 
     <main class="stage">
-      <!-- SCENE 1: BACKEND INTRO -->
+      <!-- SCENE 1: DBMS INTRO -->
       <section class="scene active" data-ms="8000">
-        <div class="badge anim d1">CIVICPIN · BACKEND ARCHITECTURE</div>
-        <h1 class="anim d2">Node.js + <span style="color: var(--accent)">Express</span> Backend</h1>
+        <div class="badge anim d1">CIVICPIN · DATABASE (DBMS)</div>
+        <h1 class="anim d2"><span style="color: var(--accent)">MongoDB</span> + Mongoose</h1>
         <p class="sub anim d3">
-          The middle layer that connects the React website to MongoDB — handling security, photo uploads, upvoting, and admin controls.
+          Document-oriented NoSQL database designed for fast civic issue queries, embedded comments, status history, and zero-crash resilience.
         </p>
         <div class="flow anim d4">
           <div class="step">
             <div class="k">Frontend</div>
-            <div class="v">React Website</div>
-          </div>
-          <span class="arrow">⇄</span>
-          <div class="step active-box">
-            <div class="k">MY PART (BACKEND)</div>
-            <div class="v">Express REST API</div>
-            <div class="d">server/routes + middleware</div>
+            <div class="v">Web Client</div>
           </div>
           <span class="arrow">⇄</span>
           <div class="step">
-            <div class="k">DBMS</div>
-            <div class="v">MongoDB</div>
+            <div class="k">Backend</div>
+            <div class="v">Express API</div>
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="step active-box">
+            <div class="k">MY PART (DBMS)</div>
+            <div class="v">MongoDB / Store</div>
+            <div class="d">models/ + config/db.js + data/</div>
           </div>
         </div>
       </section>
 
-      <!-- SCENE 2: SECURITY & AUTH -->
-      <section class="scene" data-ms="9000">
-        <div class="badge anim d1">01 · AUTHENTICATION &amp; RBAC</div>
-        <h2 class="anim d2">Security: bcrypt + JWT + Role Guard</h2>
+      <!-- SCENE 2: SCHEMAS -->
+      <section class="scene" data-ms="9500">
+        <div class="badge anim d1">01 · DATA MODELING (MONGOOSE)</div>
+        <h2 class="anim d2">Two Core Collections: Users &amp; Issues</h2>
         <div class="grid-2">
           <div class="card accent anim d2">
-            <h3>🔐 Password Hashing (bcrypt)</h3>
-            <p>Passwords are encrypted before saving — plain-text passwords are never stored in the database.</p>
+            <h3>👤 User Collection (<span class="mono">models/User.js</span>)</h3>
+            <div class="schema">
+              <span>_id</span>: ObjectId<br />
+              <span>name</span>: String (required)<br />
+              <span>email</span>: String (unique, indexed)<br />
+              <span>passwordHash</span>: String (bcrypt)<br />
+              <span>role</span>: Enum ['citizen', 'admin']<br />
+              <span>neighborhood</span>: String
+            </div>
           </div>
           <div class="card accent anim d3">
-            <h3>🪪 JWT Digital ID Card</h3>
-            <p>On login, the server signs a 7-day JWT token sent in the <span class="mono">Authorization: Bearer</span> header.</p>
-          </div>
-          <div class="card green anim d4">
-            <h3>✅ Admin Allowed</h3>
-            <p><span class="mono">requireAdmin</span> allows Admins to update issue status (<span class="mono">Open → Resolved</span>) and delete spam.</p>
-          </div>
-          <div class="card red anim d5">
-            <h3>⛔ Citizen Blocked (HTTP 403)</h3>
-            <p>If a normal citizen tries to call an Admin API, the backend immediately blocks it with <span class="mono">403 Forbidden</span>.</p>
+            <h3>📌 Issue Collection (<span class="mono">models/Issue.js</span>)</h3>
+            <div class="schema">
+              <span>title, description, category</span>: String<br />
+              <span>status</span>: Open | In Progress | Resolved | Rejected<br />
+              <span>priority, department</span>: String<br />
+              <span>location</span>: { address, lat, lng }<br />
+              <span>upvotes</span>: [userId] (1-vote-per-user)<br />
+              <span>comments[] &amp; statusHistory[]</span>: Embedded Docs
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- SCENE 3: PHOTO UPLOAD & UPVOTING -->
+      <!-- SCENE 3: WHY NOSQL & UNIFIED STORE -->
       <section class="scene" data-ms="9000">
-        <div class="badge anim d1">02 · CORE BACKEND FEATURES</div>
-        <h2 class="anim d2">Photo Uploads, Anti-Spam Upvotes &amp; Stats</h2>
+        <div class="badge anim d1">02 · DESIGN DECISIONS</div>
+        <h2 class="anim d2">Why MongoDB + Unified Data Layer?</h2>
         <div class="grid-2">
           <div class="card anim d2">
-            <h3>📸 Multer Photo Middleware</h3>
-            <p>Validates image type (<span class="mono">JPG, PNG, WEBP</span>) and size limit (max 3MB), then stores the photo safely with the issue.</p>
+            <h3>⚡ Embedded Sub-Documents</h3>
+            <p>Comments, location coordinates, and status history live inside each Issue document — 1 single read loads the entire ticket with zero JOINs.</p>
           </div>
           <div class="card anim d3">
-            <h3>👍 1-User-1-Vote Logic</h3>
-            <p><span class="mono">POST /api/issues/:id/upvote</span> checks if the user ID already voted — toggling it on/off to prevent spam.</p>
+            <h3>🔍 Fast Filtering &amp; Sorting</h3>
+            <p>Supports multi-filter queries by <span class="mono">status</span>, <span class="mono">category</span>, keyword search, and sorting by <span class="mono">upvotes</span> or <span class="mono">newest</span>.</p>
           </div>
           <div class="card anim d4">
-            <h3>💬 Community &amp; Official Comments</h3>
-            <p>Tags each comment with the user's role (<span class="mono">citizen</span> or <span class="mono">admin</span>) so official updates stand out.</p>
+            <h3>🐳 Docker &amp; Atlas Ready</h3>
+            <p><span class="mono">docker-compose.yml</span> spins up MongoDB 7 locally, and <span class="mono">MONGODB_URI</span> connects seamlessly to MongoDB Atlas in production.</p>
           </div>
           <div class="card anim d5">
-            <h3>📊 Live Stats Engine</h3>
-            <p><span class="mono">GET /api/stats</span> computes Open, In Progress, Resolved counts and resolution % in real time.</p>
+            <h3>🛡️ Auto JSON Fallback (<span class="mono">store.js</span>)</h3>
+            <p>If MongoDB is unavailable on a demo machine, the unified repository automatically falls back to persistent <span class="mono">db.json</span> with seeded data.</p>
           </div>
         </div>
       </section>
 
-      <!-- SCENE 4: LIVE REQUEST PIPELINE -->
+      <!-- SCENE 4: SEEDING & PERSISTENCE FLOW -->
       <section class="scene" data-ms="9000">
-        <div class="badge anim d1">03 · LIVE DEMO FLOW</div>
-        <h2 class="anim d2">What happens when Admin clicks “Save”</h2>
+        <div class="badge anim d1">03 · DATA LIFECYCLE</div>
+        <h2 class="anim d2">How Data Flows &amp; Persists Safely</h2>
         <div class="flow">
           <div class="step anim d2">
-            <div class="k">1. Request</div>
-            <div class="v">PATCH /status</div>
-            <div class="d">Status: Resolved</div>
+            <div class="k">1. Connect</div>
+            <div class="v">config/db.js</div>
+            <div class="d">MongoDB or Fallback</div>
           </div>
           <span class="arrow anim d2">→</span>
           <div class="step active-box anim d3">
-            <div class="k">2. Middleware</div>
-            <div class="v">requireAuth</div>
-            <div class="d">Verifies JWT</div>
+            <div class="k">2. Seed</div>
+            <div class="v">data/seed.js</div>
+            <div class="d">Demo users + 6 issues</div>
           </div>
           <span class="arrow anim d3">→</span>
           <div class="step active-box anim d4">
-            <div class="k">3. Middleware</div>
-            <div class="v">requireAdmin</div>
-            <div class="d">Checks role=admin</div>
+            <div class="k">3. Repository</div>
+            <div class="v">data/store.js</div>
+            <div class="d">CRUD + Aggregation</div>
           </div>
           <span class="arrow anim d4">→</span>
-          <div class="step anim d5">
-            <div class="k">4. Database</div>
-            <div class="v">Save &amp; Log</div>
-            <div class="d">Updates timeline</div>
+          <div class="step active-box anim d5">
+            <div class="k">4. Persist</div>
+            <div class="v">MongoDB / JSON</div>
+            <div class="d">Saved across restarts</div>
           </div>
         </div>
-        <p class="sub anim d5" style="margin-top: 28px; color: var(--green)">
-          Thank you! Ready to show the live Admin update.
+        <p class="sub anim d5" style="margin-top: 28px; color: var(--accent)">
+          Thank you! Ready for any database &amp; schema questions.
         </p>
       </section>
     </main>

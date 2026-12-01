@@ -8,3 +8,4 @@ server/uploads/*
 !server/uploads/seed-*.jpg
 *.log
 .DS_Store
+.scratch/

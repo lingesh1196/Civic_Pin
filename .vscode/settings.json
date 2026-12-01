@@ -1,0 +1,17 @@
+{
+  "files.eol": "\n",
+  "editor.formatOnSave": false,
+  "editor.tabSize": 2,
+  "files.associations": {
+    "*.css": "css"
+  },
+  "emmet.includeLanguages": {},
+  "css.validate": true,
+  "javascript.suggest.autoImports": true,
+  "liveServer.settings.donotShowInfoMsg": true,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/server/data/db.json": true,
+    "**/.scratch": true
+  }
+}

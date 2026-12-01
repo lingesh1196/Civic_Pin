@@ -12,9 +12,15 @@ const statsRoutes = require('./routes/stats');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+const CLIENT_DIR = path.join(__dirname, '..', 'client');
+
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Static client — plain HTML, hand-written CSS, native ES modules. No build step.
+app.use(express.static(CLIENT_DIR));
+app.use('/src', express.static(path.join(CLIENT_DIR, 'src')));
 
 app.get('/', (_req, res) => {
   res.json({
@@ -26,6 +32,7 @@ app.get('/', (_req, res) => {
       issues: '/api/issues',
       stats: '/api/stats',
       auth: '/api/auth/login',
+      client: '/ (static — no build step)',
     },
   });
 });
@@ -41,6 +48,15 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/issues', issueRoutes);
 app.use('/api/stats', statsRoutes);
+
+// Client-side routes use hash URLs (#/admin), so no SPA fallback is needed —
+// the root document is served by express.static above. Unknown paths get a 404.
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found.' });
+  }
+  return res.status(404).send('Not found');
+});
 
 // Error handler for Multer / unexpected errors
 app.use((err, _req, res, _next) => {

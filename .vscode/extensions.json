@@ -1,0 +1,4 @@
+{
+  "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "humao.rest-client"],
+  "unwantedRecommendations": ["bradlc.vscode-tailwindcss", "bradlc.vscode-tailwindcss-intellisense"]
+}
