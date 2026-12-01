@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CivicPin — Backend Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #090d12;
+        --card: #121822;
+        --border: rgba(255, 255, 255, 0.12);
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #f97316;
+        --blue: #38bdf8;
+        --green: #10b981;
+        --red: #f43f5e;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mono { font-family: 'JetBrains Mono', monospace; }
+
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--blue));
+        z-index: 30;
+        transition: width 0.25s linear;
+      }
+
+      .glow {
+        position: fixed;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.2;
+        pointer-events: none;
+        animation: float 10s ease-in-out infinite alternate;
+      }
+      .g1 { background: var(--accent); top: -150px; left: -120px; }
+      .g2 { background: var(--blue); bottom: -160px; right: -120px; animation-delay: -4s; }
+
+      @keyframes float {
+        from { transform: translate(0, 0); }
+        to { transform: translate(50px, 35px); }
+      }
+
+      .stage {
+        position: relative;
+        flex: 1;
+        z-index: 2;
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 56px 96px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(24px) scale(0.98);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+
+      .scene.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+      }
+
+      .anim {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+      .scene.active .anim { opacity: 1; transform: translateY(0); }
+      .scene.active .d1 { transition-delay: 0.1s; }
+      .scene.active .d2 { transition-delay: 0.25s; }
+      .scene.active .d3 { transition-delay: 0.4s; }
+      .scene.active .d4 { transition-delay: 0.55s; }
+      .scene.active .d5 { transition-delay: 0.7s; }
+
+      .badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: rgba(249, 115, 22, 0.14);
+        border: 1px solid rgba(249, 115, 22, 0.35);
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-size: clamp(42px, 6vw, 76px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-align: center;
+        line-height: 1.05;
+      }
+
+      h2 {
+        font-size: clamp(30px, 4vw, 48px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        text-align: center;
+        line-height: 1.12;
+      }
+
+      .sub {
+        font-size: clamp(16px, 1.8vw, 20px);
+        color: var(--muted);
+        text-align: center;
+        max-width: 700px;
+        margin-top: 14px;
+        line-height: 1.5;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        max-width: 940px;
+        margin-top: 32px;
+      }
+
+      .card {
+        background: rgba(18, 24, 34, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 24px;
+      }
+
+      .card.accent { border-color: rgba(249, 115, 22, 0.5); }
+      .card.green { border-color: rgba(16, 185, 129, 0.5); }
+      .card.red { border-color: rgba(244, 63, 94, 0.5); }
+
+      .card h3 {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .card p {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        max-width: 1060px;
+      }
+
+      .step {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+        min-width: 180px;
+        text-align: center;
+      }
+      .step.active-box {
+        border-color: var(--accent);
+        background: rgba(249, 115, 22, 0.1);
+      }
+      .step .k {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--blue);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .step.active-box .k { color: var(--accent); }
+      .step .v { font-size: 15px; font-weight: 700; }
+      .step .d { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+      .arrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 22px;
+        color: var(--accent);
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.35; transform: translateX(0); }
+        50% { opacity: 1; transform: translateX(4px); }
+      }
+
+      .controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(18, 24, 34, 0.92);
+        border: 1px solid var(--border);
+        padding: 10px 16px;
+        border-radius: 999px;
+      }
+
+      button {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #090d12;
+      }
+
+      .count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+
+      @media (max-width: 800px) {
+        .grid-2 { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+
+    <main class="stage">
+      <!-- SCENE 1: BACKEND INTRO -->
+      <section class="scene active" data-ms="8000">
+        <div class="badge anim d1">CIVICPIN · BACKEND ARCHITECTURE</div>
+        <h1 class="anim d2">Node.js + <span style="color: var(--accent)">Express</span> Backend</h1>
+        <p class="sub anim d3">
+          The middle layer that connects the React website to MongoDB — handling security, photo uploads, upvoting, and admin controls.
+        </p>
+        <div class="flow anim d4">
+          <div class="step">
+            <div class="k">Frontend</div>
+            <div class="v">React Website</div>
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="step active-box">
+            <div class="k">MY PART (BACKEND)</div>
+            <div class="v">Express REST API</div>
+            <div class="d">server/routes + middleware</div>
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="step">
+            <div class="k">DBMS</div>
+            <div class="v">MongoDB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: SECURITY & AUTH -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">01 · AUTHENTICATION &amp; RBAC</div>
+        <h2 class="anim d2">Security: bcrypt + JWT + Role Guard</h2>
+        <div class="grid-2">
+          <div class="card accent anim d2">
+            <h3>🔐 Password Hashing (bcrypt)</h3>
+            <p>Passwords are encrypted before saving — plain-text passwords are never stored in the database.</p>
+          </div>
+          <div class="card accent anim d3">
+            <h3>🪪 JWT Digital ID Card</h3>
+            <p>On login, the server signs a 7-day JWT token sent in the <span class="mono">Authorization: Bearer</span> header.</p>
+          </div>
+          <div class="card green anim d4">
+            <h3>✅ Admin Allowed</h3>
+            <p><span class="mono">requireAdmin</span> allows Admins to update issue status (<span class="mono">Open → Resolved</span>) and delete spam.</p>
+          </div>
+          <div class="card red anim d5">
+            <h3>⛔ Citizen Blocked (HTTP 403)</h3>
+            <p>If a normal citizen tries to call an Admin API, the backend immediately blocks it with <span class="mono">403 Forbidden</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: PHOTO UPLOAD & UPVOTING -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">02 · CORE BACKEND FEATURES</div>
+        <h2 class="anim d2">Photo Uploads, Anti-Spam Upvotes &amp; Stats</h2>
+        <div class="grid-2">
+          <div class="card anim d2">
+            <h3>📸 Multer Photo Middleware</h3>
+            <p>Validates image type (<span class="mono">JPG, PNG, WEBP</span>) and size limit (max 3MB), then stores the photo safely with the issue.</p>
+          </div>
+          <div class="card anim d3">
+            <h3>👍 1-User-1-Vote Logic</h3>
+            <p><span class="mono">POST /api/issues/:id/upvote</span> checks if the user ID already voted — toggling it on/off to prevent spam.</p>
+          </div>
+          <div class="card anim d4">
+            <h3>💬 Community &amp; Official Comments</h3>
+            <p>Tags each comment with the user's role (<span class="mono">citizen</span> or <span class="mono">admin</span>) so official updates stand out.</p>
+          </div>
+          <div class="card anim d5">
+            <h3>📊 Live Stats Engine</h3>
+            <p><span class="mono">GET /api/stats</span> computes Open, In Progress, Resolved counts and resolution % in real time.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: LIVE REQUEST PIPELINE -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">03 · LIVE DEMO FLOW</div>
+        <h2 class="anim d2">What happens when Admin clicks “Save”</h2>
+        <div class="flow">
+          <div class="step anim d2">
+            <div class="k">1. Request</div>
+            <div class="v">PATCH /status</div>
+            <div class="d">Status: Resolved</div>
+          </div>
+          <span class="arrow anim d2">→</span>
+          <div class="step active-box anim d3">
+            <div class="k">2. Middleware</div>
+            <div class="v">requireAuth</div>
+            <div class="d">Verifies JWT</div>
+          </div>
+          <span class="arrow anim d3">→</span>
+          <div class="step active-box anim d4">
+            <div class="k">3. Middleware</div>
+            <div class="v">requireAdmin</div>
+            <div class="d">Checks role=admin</div>
+          </div>
+          <span class="arrow anim d4">→</span>
+          <div class="step anim d5">
+            <div class="k">4. Database</div>
+            <div class="v">Save &amp; Log</div>
+            <div class="d">Updates timeline</div>
+          </div>
+        </div>
+        <p class="sub anim d5" style="margin-top: 28px; color: var(--green)">
+          Thank you! Ready to show the live Admin update.
+        </p>
+      </section>
+    </main>
+
+    <div class="controls">
+      <button id="prev">← Prev</button>
+      <button id="play" class="primary">Pause</button>
+      <button id="next">Next →</button>
+      <span class="count" id="count">1 / 4</span>
+    </div>
+
+    <script>
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const progress = document.getElementById('progress');
+      const count = document.getElementById('count');
+      const playBtn = document.getElementById('play');
+      let i = 0, playing = true, timer = null;
+
+      function render() {
+        scenes.forEach((s, idx) => s.classList.toggle('active', idx === i));
+        count.textContent = `${i + 1} / ${scenes.length}`;
+        progress.style.width = `${((i + 1) / scenes.length) * 100}%`;
+      }
+      function tick() {
+        clearTimeout(timer);
+        if (!playing) return;
+        timer = setTimeout(() => { i = (i + 1) % scenes.length; render(); tick(); }, Number(scenes[i].dataset.ms) || 8000);
+      }
+      function go(n) { i = (n + scenes.length) % scenes.length; render(); tick(); }
+
+      document.getElementById('prev').onclick = () => go(i - 1);
+      document.getElementById('next').onclick = () => go(i + 1);
+      playBtn.onclick = () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+        playing ? tick() : clearTimeout(timer);
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') go(i + 1);
+        if (e.key === 'ArrowLeft') go(i - 1);
+        if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+      });
+      render();
+      tick();
+    </script>
+  </body>
+</html>
