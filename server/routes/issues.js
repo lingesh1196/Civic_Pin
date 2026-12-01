@@ -6,6 +6,7 @@ const {
   toggleUpvote,
   addComment,
   deleteComment,
+  flagIssue,
   updateIssueAdmin,
   deleteIssue,
 } = require('../data/store');
@@ -140,6 +141,28 @@ router.delete('/:id/comments/:commentId', requireAuth, requireAdmin, async (req,
   } catch (err) {
     console.error('[Issues/DeleteComment]', err);
     return res.status(500).json({ error: 'Failed to delete comment.' });
+  }
+});
+
+router.post('/:id/flag', requireAuth, async (req, res) => {
+  try {
+    const { reason } = req.body;
+    if (!reason || !reason.trim()) {
+      return res.status(400).json({ error: 'Please provide a reason for reporting this issue.' });
+    }
+    const result = await flagIssue(req.params.id, {
+      userId: req.user.id,
+      userName: req.user.name,
+      reason: reason.trim(),
+    });
+    if (!result) return res.status(404).json({ error: 'Issue not found.' });
+    if (result.alreadyFlagged) {
+      return res.status(409).json({ error: 'You have already reported this issue.' });
+    }
+    return res.status(201).json({ issue: result.issue });
+  } catch (err) {
+    console.error('[Issues/Flag]', err);
+    return res.status(500).json({ error: 'Failed to report issue.' });
   }
 });
 

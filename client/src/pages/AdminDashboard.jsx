@@ -179,6 +179,11 @@ export default function AdminDashboard() {
                   <span className="font-serif-editorial text-lg font-medium text-[#1C211E] group-hover:text-[#B84A27] transition-colors truncate">
                     {issue.title}
                   </span>
+                  {(issue.flags?.length || 0) > 0 && (
+                    <span className="shrink-0 px-2 py-0.5 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-[11px] font-semibold">
+                      🚩 {issue.flags.length} {issue.flags.length === 1 ? 'report' : 'reports'}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[#5C635E]">
                   <span className="truncate max-w-full">{issue.location?.address}</span>
