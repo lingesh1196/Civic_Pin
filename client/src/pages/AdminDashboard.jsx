@@ -38,8 +38,14 @@ export default function AdminDashboard() {
     return <Navigate to="/auth" replace />;
   }
 
+  const flaggedCount = issues.filter((i) => (i.flags?.length || 0) > 0).length;
+
   const filteredIssues =
-    statusFilter === 'All' ? issues : issues.filter((i) => i.status === statusFilter);
+    statusFilter === 'All'
+      ? issues
+      : statusFilter === 'Flagged'
+        ? issues.filter((i) => (i.flags?.length || 0) > 0)
+        : issues.filter((i) => i.status === statusFilter);
 
   async function handleSaveUpdate(e) {
     e.preventDefault();
@@ -109,7 +115,7 @@ export default function AdminDashboard() {
       {/* Filter tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 text-sm">
-          {['All', 'Open', 'In Progress', 'Resolved', 'Rejected'].map((st) => (
+          {['All', 'Open', 'In Progress', 'Resolved', 'Rejected', 'Flagged'].map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
@@ -119,7 +125,7 @@ export default function AdminDashboard() {
                   : 'border-transparent text-[#6D746F] hover:text-[#1C211E]'
               }`}
             >
-              {st}
+              {st === 'Flagged' ? `🚩 Reported (${flaggedCount})` : st}
             </button>
           ))}
         </div>
