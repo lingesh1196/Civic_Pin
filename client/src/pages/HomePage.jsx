@@ -171,6 +171,20 @@ export default function HomePage({ refreshSignal }) {
           >
             {showMap ? 'Hide map' : 'Show map'}
           </button>
+          
+          <Link
+            to="/motion"
+            className="px-3 py-1.5 rounded-md bg-[#B84A27] text-white text-sm font-medium cursor-pointer hover:bg-[#9A5B13] transition-colors"
+          >
+            Watch Main Video
+          </Link>
+
+          <Link
+            to="/database"
+            className="px-3 py-1.5 rounded-md border border-[#B84A27] text-[#B84A27] text-sm font-medium cursor-pointer hover:bg-[#B84A27] hover:text-white transition-colors"
+          >
+            Database Video
+          </Link>
         </div>
       </section>
 

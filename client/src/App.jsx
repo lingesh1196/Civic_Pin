@@ -5,6 +5,8 @@ import ReportModal from './components/ReportModal';
 import HomePage from './pages/HomePage';
 import AdminDashboard from './pages/AdminDashboard';
 import AuthPage from './pages/AuthPage';
+import MotionGraphicsPage from './pages/MotionGraphicsPage';
+import DatabaseMotionPage from './pages/DatabaseMotionPage';
 import { useAuth } from './context/AuthContext';
 
 export default function App() {
@@ -30,6 +32,8 @@ export default function App() {
           <Route path="/" element={<HomePage refreshSignal={refreshSignal} />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/auth" element={<AuthPage />} />
+          <Route path="/motion" element={<MotionGraphicsPage />} />
+          <Route path="/database" element={<DatabaseMotionPage />} />
         </Routes>
       </main>
 

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPin Database Motion</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #FCFAF7; /* Cotton-paper background */
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        #canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: #1C211E; /* Forest-charcoal */
+            text-align: center;
+            z-index: 5;
+        }
+        .title { font-size: 2.5rem; font-weight: bold; margin-bottom: 10px; }
+        .subtitle { font-size: 1.3rem; opacity: 0.8; }
+        
+        /* Simple CSS animations for the motion graphics */
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .box {
+            position: absolute;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideIn 1s ease-out forwards;
+            border: 1px solid #B84A27; /* Burnt rust accent */
+            z-index: 10;
+            pointer-events: none;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        .box.mongo { top: 20%; left: 15%; animation-delay: 1s; width: 180px; }
+        .box.json { top: 20%; right: 15%; animation-delay: 1.5s; width: 180px; }
+        .box.store { bottom: 20%; left: 50%; transform: translateX(-50%); animation-delay: 2s; width: 200px; }
+        .box.users { bottom: 10%; left: 30%; animation-delay: 2.5s; animation: pulse 2s infinite; width: 120px; }
+        .box.issues { bottom: 10%; right: 30%; animation-delay: 2.5s; animation: pulse 2s infinite; width: 120px; }
+        
+        .dot {
+            position: absolute; width: 12px; height: 12px; border-radius: 50%;
+            background-color: #B84A27;
+            animation: pulse 1.5s infinite;
+            z-index: 3;
+        }
+        .dot1 { top: 45%; left: 35%; animation-delay: 0.5s; }
+        .dot2 { top: 45%; right: 35%; animation-delay: 0.5s; }
+        
+        .line {
+            position: absolute;
+            background: #B84A27;
+            height: 2px;
+            transform-origin: left;
+            animation: draw 2s ease-in-out forwards;
+            z-index: 2;
+        }
+        .line1 { top: 35%; left: 35%; width: 15%; animation-delay: 1s; transform: rotate(25deg); }
+        .line2 { top: 35%; right: 35%; width: 15%; animation-delay: 1s; transform: rotate(-25deg); }
+        .line3 { top: 55%; left: 50%; width: 0%; height: 15%; transform: rotate(90deg); animation-delay: 2s; --w: 100%; }
+        .line4 { top: 55%; left: 40%; width: 10%; animation-delay: 2.5s; transform: rotate(-45deg); }
+        .line5 { top: 55%; right: 40%; width: 10%; animation-delay: 2.5s; transform: rotate(45deg); }
+        
+        @keyframes draw {
+            from { width: 0; height: 0; opacity: 0; }
+            to { width: var(--w, 100%); height: var(--h, 100%); opacity: 1; }
+        }
+        
+        .label {
+            position: absolute;
+            font-size: 0.8rem;
+            color: #5C635E;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .label1 { top: 15%; left: 15%; }
+        .label2 { top: 15%; right: 15%; }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <div class="title">CivicPin Database</div>
+        <div class="subtitle">How data moves: Cloud (MongoDB) or Local (JSON)</div>
+    </div>
+
+    <div class="label label1">MongoDB Cloud</div>
+    <div class="label label2">Local JSON File</div>
+
+    <!-- Motion Graphics Elements -->
+    <div class="dot dot1"></div>
+    <div class="dot dot2"></div>
+    
+    <div class="line line1" style="--w: 15%;"></div>
+    <div class="line line2" style="--w: 15%;"></div>
+    <div class="line line3" style="--w: 0; --h: 15%;"></div>
+    <div class="line line4" style="--w: 10%;"></div>
+    <div class="line line5" style="--w: 10%;"></div>
+
+    <!-- Database Boxes -->
+    <div class="box mongo">
+        <strong>Cloud</strong><br>
+        MongoDB stores<br>
+        Users & Issues
+    </div>
+    <div class="box json">
+        <strong>Local</strong><br>
+        JSON file saves<br>
+        if Cloud is off
+    </div>
+    <div class="box store">
+        <strong>Store</strong><br>
+        The Bridge<br>
+        (Code logic)
+    </div>
+    <div class="box users">
+        <strong>Users</strong><br>
+        Citizen & Admin
+    </div>
+    <div class="box issues">
+        <strong>Issues</strong><br>
+        Reports & Fixes
+    </div>
+
+    <script>
+        // Simple canvas background animation (optional, easy code)
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.vx = (Math.random() - 0.5) * 0.2;
+                this.vy = (Math.random() - 0.5) * 0.2;
+                this.radius = Math.random() * 2 + 1;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > w) this.vx *= -1;
+                if (this.y < 0 || this.y > h) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#B84A27'; // Accent color
+                ctx.fill();
+            }
+        }
+        for(let i=0; i<20; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.globalAlpha = 0.1; // Soft background
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
