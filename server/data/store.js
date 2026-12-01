@@ -260,6 +260,38 @@ async function deleteComment(issueId, commentId) {
   return issue;
 }
 
+async function flagIssue(issueId, flag) {
+  const uid = String(flag.userId);
+  if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return null;
+    const issue = await Issue.findById(issueId);
+    if (!issue) return null;
+    if (!Array.isArray(issue.flags)) issue.flags = [];
+    const existing = issue.flags.find((f) => String(f.userId) === uid);
+    if (existing) {
+      return { alreadyFlagged: true, issue: issue.toObject() };
+    }
+    issue.flags.push(flag);
+    await issue.save();
+    return { alreadyFlagged: false, issue: issue.toObject() };
+  }
+  const issue = memoryDb.issues.find((i) => String(i._id) === String(issueId));
+  if (!issue) return null;
+  if (!Array.isArray(issue.flags)) issue.flags = [];
+  const existing = issue.flags.find((f) => String(f.userId) === uid);
+  if (existing) {
+    return { alreadyFlagged: true, issue };
+  }
+  issue.flags.push({
+    _id: `f-${crypto.randomBytes(4).toString('hex')}`,
+    ...flag,
+    createdAt: new Date().toISOString(),
+  });
+  issue.updatedAt = new Date().toISOString();
+  saveLocalDb();
+  return { alreadyFlagged: false, issue };
+}
+
 async function updateIssueAdmin(issueId, updates, adminName) {
   const { status, priority, department, resolutionNote } = updates;
   if (getIsMongoConnected()) {
@@ -326,6 +358,7 @@ module.exports = {
   toggleUpvote,
   addComment,
   deleteComment,
+  flagIssue,
   updateIssueAdmin,
   deleteIssue,
 };

@@ -10,6 +10,7 @@ import {
   Send,
   ShieldCheck,
   Trash2,
+  Flag,
 } from 'lucide-react';
 import { StatusBadge, PriorityBadge, timeAgo } from './StatusBadge';
 import { apiRequest } from '../api/client';
@@ -17,10 +18,15 @@ import { apiRequest } from '../api/client';
 export default function IssueDetailModal({ issue, user, onClose, onIssueUpdated, onRequireAuth }) {
   const [commentText, setCommentText] = useState('');
   const [posting, setPosting] = useState(false);
+  const [showFlagForm, setShowFlagForm] = useState(false);
+  const [flagReason, setFlagReason] = useState('');
+  const [flagging, setFlagging] = useState(false);
+  const [flagMessage, setFlagMessage] = useState('');
 
   if (!issue) return null;
 
   const hasUpvoted = user ? issue.upvotes?.includes(user.id) : false;
+  const hasFlagged = user ? issue.flags?.some((f) => String(f.userId) === String(user.id)) : false;
 
   async function handleUpvote() {
     if (!user) {
@@ -60,6 +66,31 @@ export default function IssueDetailModal({ issue, user, onClose, onIssueUpdated,
       onIssueUpdated(data.issue);
     } catch (err) {
       alert(err.message || 'Failed to delete comment.');
+    }
+  }
+
+  async function handleFlagSubmit(e) {
+    e.preventDefault();
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
+    if (!flagReason.trim()) return;
+    setFlagging(true);
+    setFlagMessage('');
+    try {
+      const data = await apiRequest(`/api/issues/${issue._id}/flag`, {
+        method: 'POST',
+        body: JSON.stringify({ reason: flagReason }),
+      });
+      onIssueUpdated(data.issue);
+      setFlagReason('');
+      setShowFlagForm(false);
+      setFlagMessage('Thank you. Your report has been sent to the Admin for review.');
+    } catch (err) {
+      setFlagMessage(err.message || 'Failed to submit report.');
+    } finally {
+      setFlagging(false);
     }
   }
 
@@ -113,21 +144,106 @@ export default function IssueDetailModal({ issue, user, onClose, onIssueUpdated,
               </div>
             </div>
 
-            <button
-              onClick={handleUpvote}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-                hasUpvoted
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
-              }`}
-            >
-              <ArrowBigUp className={`w-5 h-5 ${hasUpvoted ? 'fill-white' : ''}`} />
-              <span>{hasUpvoted ? 'Upvoted' : 'Upvote Priority'}</span>
-              <span className="px-2 py-0.5 rounded-md bg-black/10 text-xs">
-                {issue.upvotes?.length || 0}
-              </span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleUpvote}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  hasUpvoted
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'bg-white border border-slate-300 text-slate-700 hover:border-emerald-500 hover:text-emerald-700'
+                }`}
+              >
+                <ArrowBigUp className={`w-5 h-5 ${hasUpvoted ? 'fill-white' : ''}`} />
+                <span>{hasUpvoted ? 'Upvoted' : 'Upvote Priority'}</span>
+                <span className="px-2 py-0.5 rounded-md bg-black/10 text-xs">
+                  {issue.upvotes?.length || 0}
+                </span>
+              </button>
+
+              {user?.role !== 'admin' && (
+                <button
+                  type="button"
+                  disabled={hasFlagged}
+                  onClick={() => {
+                    if (!user) {
+                      onRequireAuth?.();
+                      return;
+                    }
+                    setShowFlagForm((v) => !v);
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                    hasFlagged
+                      ? 'bg-rose-50 border-rose-200 text-rose-600 cursor-default'
+                      : 'bg-white border-slate-300 text-slate-600 hover:border-rose-400 hover:text-rose-600'
+                  }`}
+                >
+                  <Flag className="w-3.5 h-3.5" />
+                  {hasFlagged ? 'Reported' : 'Report'}
+                </button>
+              )}
+            </div>
           </div>
+
+          {showFlagForm && !hasFlagged && (
+            <form onSubmit={handleFlagSubmit} className="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2.5">
+              <div className="text-xs font-semibold text-rose-900">
+                Report this issue as fake, duplicate, or spam
+              </div>
+              <textarea
+                required
+                rows={2}
+                value={flagReason}
+                onChange={(e) => setFlagReason(e.target.value)}
+                placeholder="Explain why this report is false or invalid..."
+                className="w-full px-3 py-2 rounded-lg bg-white border border-rose-200 text-sm focus:outline-none focus:border-rose-400"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowFlagForm(false)}
+                  className="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={flagging || !flagReason.trim()}
+                  className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {flagging ? 'Submitting...' : 'Submit Report'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {flagMessage && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+              {flagMessage}
+            </div>
+          )}
+
+          {user?.role === 'admin' && (issue.flags?.length || 0) > 0 && (
+            <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-rose-900">
+                  <Flag className="w-4 h-4 text-rose-600" />
+                  User Reports ({issue.flags.length})
+                </span>
+                <span className="text-xs text-rose-700">Review &amp; decide whether to delete</span>
+              </div>
+              <div className="space-y-2">
+                {issue.flags.map((f) => (
+                  <div key={f._id} className="p-2.5 rounded-lg bg-white border border-rose-100 text-xs">
+                    <div className="flex items-center justify-between text-slate-500 mb-1">
+                      <span className="font-semibold text-slate-900">{f.userName}</span>
+                      <span>{timeAgo(f.createdAt)}</span>
+                    </div>
+                    <p className="text-slate-700">{f.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div>
             <h3 className="text-sm font-semibold text-slate-900 mb-1.5">Description</h3>

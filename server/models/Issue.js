@@ -9,6 +9,14 @@ const commentSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
+const flagSchema = new mongoose.Schema({
+  _id: { type: String, default: () => new mongoose.Types.ObjectId().toString() },
+  userId: { type: String, required: true },
+  userName: { type: String, required: true },
+  reason: { type: String, required: true, trim: true },
+  createdAt: { type: Date, default: Date.now },
+});
+
 const statusHistorySchema = new mongoose.Schema({
   status: {
     type: String,
