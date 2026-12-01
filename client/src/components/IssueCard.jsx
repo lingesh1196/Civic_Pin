@@ -74,7 +74,10 @@ export default function IssueCard({
         <img
           src={issue.photoUrl}
           alt={issue.title}
-          className="hidden sm:block shrink-0 w-28 h-22 rounded object-cover border border-[#E3DDD3]"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          className="hidden sm:block shrink-0 w-28 h-24 rounded object-cover border border-[#E3DDD3] bg-[#F4EFE7]"
         />
       )}
     </article>
