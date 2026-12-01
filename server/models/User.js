@@ -27,6 +27,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: 'Central District',
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true }
 );
