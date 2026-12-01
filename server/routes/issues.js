@@ -58,7 +58,9 @@ router.post('/', requireAuth, upload.single('photo'), async (req, res) => {
     const finalLat = Number.isFinite(parsedLat) ? parsedLat : 13.0827;
     const finalLng = Number.isFinite(parsedLng) ? parsedLng : 80.2707;
 
-    const photoUrl = req.file ? `/uploads/${req.file.filename}` : '';
+    const photoUrl = req.file
+      ? `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`
+      : '';
     const department = CATEGORY_DEPARTMENTS[category] || 'Public Works';
 
     const issue = await createIssue({
