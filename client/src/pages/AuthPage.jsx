@@ -34,19 +34,6 @@ export default function AuthPage() {
     }
   }
 
-  async function handleDemoLogin(demoEmail, demoPassword) {
-    setError('');
-    setLoading(true);
-    try {
-      const loggedIn = await login(demoEmail, demoPassword);
-      navigate(loggedIn.role === 'admin' ? '/admin' : '/');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
     <div className="max-w-md mx-auto px-4 py-14 space-y-6">
       <div className="space-y-1.5">
@@ -94,35 +81,6 @@ export default function AuthPage() {
           }`}
         >
           Admin Login
-        </button>
-      </div>
-
-      {/* Quick One-Click Demo Login */}
-      <div className="p-3.5 rounded-md bg-[#F4EFE7] border border-[#E3DDD3] flex items-center justify-between gap-3">
-        <div className="text-xs text-[#4E5550]">
-          {roleTab === 'admin' ? (
-            <>
-              <div className="font-semibold text-[#1C211E]">Demo Admin</div>
-              <div>admin@civicpin.org · admin123</div>
-            </>
-          ) : (
-            <>
-              <div className="font-semibold text-[#1C211E]">Demo Citizen</div>
-              <div>citizen@civicpin.org · citizen123</div>
-            </>
-          )}
-        </div>
-        <button
-          type="button"
-          disabled={loading}
-          onClick={() =>
-            roleTab === 'admin'
-              ? handleDemoLogin('admin@civicpin.org', 'admin123')
-              : handleDemoLogin('citizen@civicpin.org', 'citizen123')
-          }
-          className="px-3 py-1.5 rounded bg-[#B84A27] hover:bg-[#993B1D] text-white text-xs font-medium cursor-pointer whitespace-nowrap"
-        >
-          One-click sign in
         </button>
       </div>
 
