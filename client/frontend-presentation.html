@@ -20,6 +20,7 @@
         --accent: #38bdf8;
         --warm: #f97316;
         --green: #10b981;
+        --red: #f43f5e;
       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,7 +75,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 36px 56px 96px;
+        padding: 32px 56px 92px;
         opacity: 0;
         pointer-events: none;
         transform: translateY(24px) scale(0.98);
@@ -105,10 +106,11 @@
         padding: 6px 14px;
         border-radius: 999px;
         margin-bottom: 18px;
+        white-space: nowrap;
       }
 
       h1 {
-        font-size: clamp(42px, 6vw, 76px);
+        font-size: clamp(40px, 5.6vw, 72px);
         font-weight: 800;
         letter-spacing: -0.03em;
         text-align: center;
@@ -116,7 +118,7 @@
       }
 
       h2 {
-        font-size: clamp(30px, 4vw, 48px);
+        font-size: clamp(26px, 3.4vw, 44px);
         font-weight: 800;
         letter-spacing: -0.025em;
         text-align: center;
@@ -124,50 +126,83 @@
       }
 
       .sub {
-        font-size: clamp(16px, 1.8vw, 20px);
+        font-size: clamp(15px, 1.5vw, 19px);
         color: var(--muted);
         text-align: center;
-        max-width: 700px;
+        max-width: 760px;
         margin-top: 14px;
-        line-height: 1.5;
+        line-height: 1.55;
       }
+
+      .sub strong { color: var(--ink); }
 
       .grid-2 {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
+        gap: 16px;
         width: 100%;
-        max-width: 940px;
-        margin-top: 32px;
+        max-width: 980px;
+        margin-top: 26px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        width: 100%;
+        max-width: 1000px;
+        margin-top: 26px;
       }
 
       .card {
         background: rgba(18, 24, 34, 0.9);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 22px 24px;
+        border-radius: 16px;
+        padding: 18px 20px;
+        text-align: left;
       }
       .card.accent { border-color: rgba(56, 189, 248, 0.5); }
+      .card.good { border-color: rgba(16, 185, 129, 0.5); }
+      .card.bad { border-color: rgba(244, 63, 94, 0.45); }
 
-      .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-      .card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+      .card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 7px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+      .card p + p { margin-top: 6px; }
+      .card .mono { color: var(--accent); font-size: 12px; }
+
+      .kicker {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--warm);
+        margin-bottom: 6px;
+      }
 
       .flow {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        margin-top: 36px;
+        gap: 10px;
+        margin-top: 30px;
         flex-wrap: wrap;
-        max-width: 1060px;
+        max-width: 1080px;
       }
 
       .step {
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 18px 20px;
-        min-width: 180px;
+        border-radius: 14px;
+        padding: 14px 16px;
+        min-width: 152px;
         text-align: center;
       }
       .step.active-box {
@@ -176,18 +211,18 @@
       }
       .step .k {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 11px;
+        font-size: 10px;
         color: var(--warm);
         text-transform: uppercase;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
       }
       .step.active-box .k { color: var(--accent); }
-      .step .v { font-size: 15px; font-weight: 700; }
-      .step .d { font-size: 12px; color: var(--muted); margin-top: 4px; }
+      .step .v { font-size: 14px; font-weight: 700; }
+      .step .d { font-size: 11px; color: var(--muted); margin-top: 3px; }
 
       .arrow {
         font-family: 'JetBrains Mono', monospace;
-        font-size: 22px;
+        font-size: 20px;
         color: var(--accent);
         animation: pulse 1.2s ease-in-out infinite;
       }
@@ -196,6 +231,112 @@
         0%, 100% { opacity: 0.35; transform: translateX(0); }
         50% { opacity: 1; transform: translateX(4px); }
       }
+
+      /* code block */
+      .code {
+        background: #0b1119;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        line-height: 1.65;
+        color: #cbd5e1;
+        text-align: left;
+        overflow: hidden;
+        white-space: pre;
+      }
+      .code .c { color: #64748b; }
+      .code .s { color: #7dd3fc; }
+      .code .k { color: var(--warm); }
+      .code .g { color: var(--green); }
+      .code .r { color: var(--red); }
+
+      .code-wide { max-width: 780px; margin-top: 24px; width: 100%; }
+
+      /* file map */
+      .filelist {
+        width: 100%;
+        max-width: 880px;
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 26px;
+      }
+      .fileline {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      .fileline .n { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 12.5px; }
+      .fileline .w { color: var(--muted); font-size: 12px; text-align: right; }
+      .fileline.core .n { color: var(--green); }
+
+      /* colour swatches */
+      .swatches {
+        display: flex;
+        gap: 12px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .sw {
+        width: 132px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        background: var(--card);
+      }
+      .sw .chip { height: 62px; }
+      .sw .meta { padding: 9px 11px; text-align: left; }
+      .sw .meta .t { font-size: 11.5px; font-weight: 700; }
+      .sw .meta .h { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); }
+
+      /* stat row */
+      .stats {
+        display: flex;
+        gap: 14px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 16px 22px;
+        min-width: 128px;
+        text-align: center;
+      }
+      .stat .num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 30px;
+        font-weight: 700;
+        color: var(--accent);
+        line-height: 1;
+      }
+      .stat .lbl {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .pill {
+        display: inline-block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .pill.on { color: var(--green); border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); }
+      .pill.off { color: var(--red); border-color: rgba(244, 63, 94, 0.4); background: rgba(244, 63, 94, 0.08); }
 
       .controls {
         position: fixed;
@@ -236,8 +377,28 @@
         margin-left: 6px;
       }
 
-      @media (max-width: 800px) {
-        .grid-2 { grid-template-columns: 1fr; }
+      @media (max-width: 900px) {
+        .grid-2, .grid-3, .filelist { grid-template-columns: 1fr; }
+        .scene { padding: 24px 22px 92px; }
+      }
+
+      /* print / PDF handout: every scene stacked, one per page */
+      @media print {
+        body { height: auto; overflow: visible; background: #fff; color: #000; }
+        .glow, .controls, .progress { display: none !important; }
+        .stage { position: static; }
+        .scene {
+          position: static;
+          opacity: 1 !important;
+          transform: none !important;
+          pointer-events: auto;
+          page-break-after: always;
+          break-after: page;
+          height: 100vh;
+          background: var(--bg);
+          color: var(--ink);
+        }
+        .anim { opacity: 1 !important; transform: none !important; }
       }
     </style>
   </head>
@@ -247,111 +408,332 @@
     <div class="glow g2"></div>
 
     <main class="stage">
-      <!-- SCENE 1: FRONTEND INTRO -->
-      <section class="scene active" data-ms="8000">
-        <div class="badge anim d1">CIVICPIN · FRONTEND ARCHITECTURE</div>
-        <h1 class="anim d2"><span style="color: var(--accent)">Vanilla JS</span> + Native ES Modules</h1>
+      <!-- 1 · TITLE -->
+      <section class="scene active" data-ms="9000">
+        <div class="badge anim d1">CIVICPIN · FRONTEND WALKTHROUGH</div>
+        <h1 class="anim d2">The <span style="color: var(--accent)">Frontend</span></h1>
         <p class="sub anim d3">
-          A fast, responsive, editorial-style civic bulletin built with plain HTML, one hand-written CSS file, native ES modules, and interactive Leaflet maps — no build step.
+          What it is, how it is built, and how it works — in plain language.
+          No frameworks, no build tools, nothing hidden.
         </p>
         <div class="flow anim d4">
           <div class="step active-box">
-            <div class="k">MY PART (FRONTEND)</div>
-            <div class="v">Static client (client/)</div>
-            <div class="d">Pages, Modals, Map &amp; State</div>
+            <div class="k">My part</div>
+            <div class="v">The Browser App</div>
+            <div class="d">client/ · ~1,800 lines</div>
           </div>
           <span class="arrow">⇄</span>
           <div class="step">
-            <div class="k">Backend</div>
+            <div class="k">Talks to</div>
             <div class="v">Express REST API</div>
+            <div class="d">JSON over HTTP</div>
           </div>
           <span class="arrow">⇄</span>
           <div class="step">
-            <div class="k">DBMS</div>
+            <div class="k">Reads / writes</div>
             <div class="v">MongoDB</div>
+            <div class="d">via the API only</div>
           </div>
         </div>
       </section>
 
-      <!-- SCENE 2: PAGES & ROUTING -->
-      <section class="scene" data-ms="9000">
-        <div class="badge anim d1">01 · PAGES &amp; USER EXPERIENCE</div>
-        <h2 class="anim d2">Three Clean Views with Hash Routing</h2>
+      <!-- 2 · WHAT THE BROWSER RECEIVES -->
+      <section class="scene" data-ms="11000">
+        <div class="badge anim d1">01 · THE CORE IDEA</div>
+        <h2 class="anim d2">The server sends an empty box</h2>
+        <p class="sub anim d3">
+          This is the entire page the server delivers. Everything you see on screen
+          is built afterwards, by JavaScript, inside that one empty <span class="mono">&lt;div&gt;</span>.
+        </p>
+        <div class="code code-wide anim d4">
+<span class="c">&lt;!-- index.html — what actually arrives in the browser --&gt;</span>
+<span class="k">&lt;div</span> id=<span class="s">"app"</span><span class="k">&gt;&lt;/div&gt;</span>
+<span class="k">&lt;script</span> type=<span class="s">"module"</span> src=<span class="s">"/src/app.js"</span><span class="k">&gt;&lt;/script&gt;</span>
+
+<span class="c">// Then app.js does the rest:</span>
+mount(app, <span class="g">html`&lt;div id="nav"&gt;...&lt;/div&gt;
+           &lt;main id="outlet"&gt;...&lt;/main&gt;`</span>);
+        </div>
+        <p class="sub anim d5" style="margin-top: 22px">
+          Right-click anything on the live page → <strong>Inspect</strong>.
+          All of that HTML was created by the browser, not sent by the server.
+        </p>
+      </section>
+
+      <!-- 3 · NO BUILD STEP -->
+      <section class="scene" data-ms="11000">
+        <div class="badge anim d1">02 · THE BIG DECISION</div>
+        <h2 class="anim d2">There is no build step</h2>
+        <p class="sub anim d3">
+          The file I write is exactly the file the browser runs. Nothing compiles,
+          nothing bundles, nothing transpiles.
+        </p>
         <div class="grid-2">
-          <div class="card accent anim d2">
-            <h3>📰 Home Feed (<span class="mono">pages/home.js</span>)</h3>
-            <p>Browse local issues, filter by status or category, search by street, sort by upvotes, and toggle the Leaflet street map.</p>
+          <div class="card bad anim d4">
+            <div class="kicker">Typical modern setup</div>
+            <h3>Vite + React + Tailwind <span class="pill off">compile</span></h3>
+            <p>Write <span class="mono">.jsx</span> → a tool rewrites it → the browser can finally run it.</p>
+            <p>Extra npm project, lockfile, dev server, bundler config, and a whole class of “the build broke” failures.</p>
           </div>
-          <div class="card accent anim d3">
-            <h3>🛡️ Admin Console (<span class="mono">pages/admin.js</span>)</h3>
-            <p>Operations table with photo previews, inline status dropdown, official notes, comment viewer, and delete controls.</p>
+          <div class="card good anim d5">
+            <div class="kicker">This project</div>
+            <h3>HTML + CSS + ES Modules <span class="pill on">no build</span></h3>
+            <p>The browser understands <span class="mono">import</span> / <span class="mono">export</span> natively — so it loads our source files directly.</p>
+            <p>Edit a file → refresh the page → done. One command starts the whole app.</p>
           </div>
-          <div class="card anim d4">
-            <h3>🔑 Role-Based Auth (<span class="mono">pages/auth.js</span>)</h3>
-            <p>Dedicated Citizen &amp; Admin sign-in tabs with one-click demo fill and persistent JWT session via <span class="mono">AuthContext</span>.</p>
+        </div>
+      </section>
+
+      <!-- 4 · FILE MAP -->
+      <section class="scene" data-ms="12000">
+        <div class="badge anim d1">03 · HOW IT IS ORGANISED</div>
+        <h2 class="anim d2">Thirteen small files, clear jobs</h2>
+        <div class="filelist">
+          <div class="fileline core"><span class="n">app.js</span><span class="w">router + page shell</span></div>
+          <div class="fileline core"><span class="n">dom.js</span><span class="w">html`` · escaping · icons</span></div>
+          <div class="fileline core"><span class="n">api.js</span><span class="w">fetch wrapper + JWT</span></div>
+          <div class="fileline core"><span class="n">session.js</span><span class="w">who is logged in</span></div>
+          <div class="fileline core"><span class="n">format.js</span><span class="w">badges · timeAgo</span></div>
+          <div class="fileline core"><span class="n">map.js</span><span class="w">Leaflet pins + picker</span></div>
+          <div class="fileline"><span class="n">pages/home.js</span><span class="w">feed + filters</span></div>
+          <div class="fileline"><span class="n">pages/admin.js</span><span class="w">dispatch queue</span></div>
+          <div class="fileline"><span class="n">pages/auth.js</span><span class="w">sign in / sign up</span></div>
+          <div class="fileline"><span class="n">pages/report-modal.js</span><span class="w">new report form</span></div>
+          <div class="fileline"><span class="n">pages/issue-detail.js</span><span class="w">timeline + comments</span></div>
+          <div class="fileline"><span class="n">components/navbar.js</span><span class="w">top bar</span></div>
+          <div class="fileline"><span class="n">components/ui.js</span><span class="w">modal shell</span></div>
+          <div class="fileline"><span class="n">app.css</span><span class="w">the whole design</span></div>
+        </div>
+        <p class="sub anim d5" style="margin-top: 18px">
+          Green = foundation (read these first — 178 lines total).
+        </p>
+      </section>
+
+      <!-- 5 · ROUTING -->
+      <section class="scene" data-ms="10000">
+        <div class="badge anim d1">04 · NAVIGATION</div>
+        <h2 class="anim d2">Hash routing: the URL after the #</h2>
+        <p class="sub anim d3">
+          The part after <span class="mono">#</span> is never sent to the server.
+          So one HTML file serves every page — no rewrite rules, no “404 on refresh”.
+        </p>
+        <div class="grid-2">
+          <div class="card accent anim d4">
+            <h3><span class="mono">#/</span> → pages/home.js</h3>
+            <p>Public feed. Filter by status / category, search a street, sort by upvotes, toggle the live map.</p>
+          </div>
+          <div class="card accent anim d4">
+            <h3><span class="mono">#/admin</span> → pages/admin.js</h3>
+            <p>Admin dispatch queue. Guarded: a citizen is redirected to sign-in before anything renders.</p>
           </div>
           <div class="card anim d5">
-            <h3>📍 Interactive Modals</h3>
-            <p><span class="mono">ReportModal</span> for photo + location pin submission, and <span class="mono">IssueDetailModal</span> for full status timeline &amp; comments.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCENE 3: STATE & API INTEGRATION -->
-      <section class="scene" data-ms="9000">
-        <div class="badge anim d1">02 · LIVE INTERACTIVITY</div>
-        <h2 class="anim d2">Real-Time UI Updates &amp; API Client</h2>
-        <div class="grid-2">
-          <div class="card anim d2">
-            <h3>⬆️ Instant Upvote Re-Sorting</h3>
-            <p>Clicking upvote calls <span class="mono">POST /api/issues/:id/upvote</span> and immediately re-sorts the feed by priority.</p>
-          </div>
-          <div class="card anim d3">
-            <h3>🗺️ Leaflet Street Map (<span class="mono">map.js</span>)</h3>
-            <p>Color-coded pins (Open, In Progress, Resolved) on OpenStreetMap tiles with clickable popups.</p>
-          </div>
-          <div class="card anim d4">
-            <h3>🔌 Centralized API Helper (<span class="mono">api/client.js</span>)</h3>
-            <p>Automatically attaches the JWT Bearer token, disables stale caching (<span class="mono">no-store</span>), and surfaces clean error messages.</p>
+            <h3><span class="mono">#/auth</span> → pages/auth.js</h3>
+            <p>Citizen and Admin tabs, plus one-click demo sign-in for each role.</p>
           </div>
           <div class="card anim d5">
-            <h3>📱 Responsive Design</h3>
-            <p>Clean typography (<span class="mono">Newsreader</span> + <span class="mono">Source Sans 3</span>) that adapts smoothly across desktop and mobile screens.</p>
+            <h3><span class="mono">#/motion</span> · <span class="mono">#/database</span></h3>
+            <p>The presentation decks, embedded — separate HTML pages inside an iframe.</p>
           </div>
         </div>
       </section>
 
-      <!-- SCENE 4: LIVE DEMO FLOW -->
-      <section class="scene" data-ms="9000">
-        <div class="badge anim d1">03 · USER JOURNEY</div>
-        <h2 class="anim d2">From Citizen Report to Live Map Pin</h2>
+      <!-- 6 · TEMPLATE -->
+      <section class="scene" data-ms="12000">
+        <div class="badge anim d1">05 · HOW MARKUP IS MADE</div>
+        <h2 class="anim d2">A 20-line function instead of JSX</h2>
+        <p class="sub anim d3">
+          Browsers cannot run JSX without compiling it. So markup is built with a
+          tagged template — a template string handed to our own function.
+        </p>
+        <div class="code code-wide anim d4">
+<span class="c">// dom.js — the whole component system</span>
+<span class="k">export function</span> <span class="g">html</span>(strings, ...values) { ... }
+
+<span class="c">// usage in a page</span>
+<span class="g">html</span>`&lt;h3&gt;${issue.title}&lt;/h3&gt;`
+
+<span class="c">// ↓ becomes ↓</span>
+&lt;h3&gt;Pothole near Central Park&lt;/h3&gt;
+        </div>
+        <div class="grid-2 anim d5" style="max-width: 880px">
+          <div class="card bad">
+            <h3>⚠ Without escaping</h3>
+            <p>A comment containing <span class="mono">&lt;img onerror=...&gt;</span> would run as real code. That is XSS.</p>
+          </div>
+          <div class="card good">
+            <h3>✓ With our helper</h3>
+            <p>Every <span class="mono">${value}</span> is HTML-escaped by default, so it shows as harmless text.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · THE LOOP -->
+      <section class="scene" data-ms="11000">
+        <div class="badge anim d1">06 · THE CORE PATTERN</div>
+        <h2 class="anim d2">Every page is the same loop</h2>
+        <p class="sub anim d3">
+          One plain <span class="mono">state</span> object holds the truth.
+          The screen is only a projection of it.
+        </p>
+        <div class="flow anim d4">
+          <div class="step active-box">
+            <div class="k">1 · data</div>
+            <div class="v">state</div>
+            <div class="d">{ issues, filter }</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="step active-box">
+            <div class="k">2 · paint</div>
+            <div class="v">draw()</div>
+            <div class="d">innerHTML = …</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="step">
+            <div class="k">3 · interact</div>
+            <div class="v">user clicks</div>
+            <div class="d">event listener</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="step">
+            <div class="k">4 · change</div>
+            <div class="v">state = new</div>
+            <div class="d">then draw() again</div>
+          </div>
+        </div>
+        <p class="sub anim d5" style="margin-top: 26px">
+          One trap: repainting destroys the old buttons, so every
+          <span class="mono">draw()</span> re-attaches its listeners. That is why a button never
+          “works only once”.
+        </p>
+      </section>
+
+      <!-- 8 · ONE REQUEST -->
+      <section class="scene" data-ms="12000">
+        <div class="badge anim d1">07 · A REAL ACTION</div>
+        <h2 class="anim d2">One upvote, end to end</h2>
         <div class="flow">
           <div class="step active-box anim d2">
-            <div class="k">1. Open Modal</div>
-            <div class="v">Report Issue</div>
-            <div class="d">Photo + Address</div>
+            <div class="k">1 · click</div>
+            <div class="v">▲ button</div>
+            <div class="d">home.js</div>
           </div>
           <span class="arrow anim d2">→</span>
           <div class="step active-box anim d3">
-            <div class="k">2. Submit</div>
+            <div class="k">2 · request</div>
             <div class="v">apiRequest()</div>
-            <div class="d">Multipart FormData</div>
+            <div class="d">+ JWT header</div>
           </div>
           <span class="arrow anim d3">→</span>
-          <div class="step active-box anim d4">
-            <div class="k">3. State Update</div>
-            <div class="v">Feed + Map</div>
-            <div class="d">Instant re-render</div>
+          <div class="step anim d4">
+            <div class="k">3 · server</div>
+            <div class="v">POST /upvote</div>
+            <div class="d">updates the record</div>
           </div>
           <span class="arrow anim d4">→</span>
           <div class="step anim d5">
-            <div class="k">4. Track</div>
-            <div class="v">Live Timeline</div>
-            <div class="d">Comments &amp; Status</div>
+            <div class="k">4 · state</div>
+            <div class="v">issue replaced</div>
+            <div class="d">re-sorted</div>
+          </div>
+          <span class="arrow anim d5">→</span>
+          <div class="step anim d5">
+            <div class="k">5 · repaint</div>
+            <div class="v">draw()</div>
+            <div class="d">count goes up</div>
           </div>
         </div>
-        <p class="sub anim d5" style="margin-top: 28px; color: var(--green)">
-          Thank you! Ready to walk through the live interface.
+        <p class="sub anim d5" style="margin-top: 26px">
+          Filing a report, posting a comment and changing a status are all this same shape:
+          click → request → patch state → repaint.
+        </p>
+      </section>
+
+      <!-- 9 · DESIGN -->
+      <section class="scene" data-ms="10000">
+        <div class="badge anim d1">08 · THE VISUAL SYSTEM</div>
+        <h2 class="anim d2">One stylesheet, six colours</h2>
+        <p class="sub anim d3">
+          The entire look is defined once at the top of <span class="mono">app.css</span>.
+          Change these and the whole app rebrands.
+        </p>
+        <div class="swatches anim d4">
+          <div class="sw"><div class="chip" style="background: #fcfaf7"></div><div class="meta"><div class="t">Paper</div><div class="h">--paper</div></div></div>
+          <div class="sw"><div class="chip" style="background: #1c211e"></div><div class="meta"><div class="t">Ink</div><div class="h">--ink</div></div></div>
+          <div class="sw"><div class="chip" style="background: #b84a27"></div><div class="meta"><div class="t">Rust</div><div class="h">--rust</div></div></div>
+          <div class="sw"><div class="chip" style="background: #e3ddd3"></div><div class="meta"><div class="t">Line</div><div class="h">--line</div></div></div>
+          <div class="sw"><div class="chip" style="background: #f4efe7"></div><div class="meta"><div class="t">Wash</div><div class="h">--wash</div></div></div>
+        </div>
+        <div class="grid-3 anim d5">
+          <div class="card">
+            <h3>Typography</h3>
+            <p><span class="mono">Newsreader</span> for headings, <span class="mono">Source Sans 3</span> for text.</p>
+          </div>
+          <div class="card">
+            <h3>Layout</h3>
+            <p>CSS Grid and Flexbox. Responsive from a phone to a wide desktop.</p>
+          </div>
+          <div class="card">
+            <h3>Icons</h3>
+            <p>Inline SVG. No icon package, no extra download.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · RESULTS -->
+      <section class="scene" data-ms="11000">
+        <div class="badge anim d1">09 · WHAT WAS DELIVERED</div>
+        <h2 class="anim d2">Built, tested, and measured</h2>
+        <div class="stats anim d3">
+          <div class="stat"><div class="num">0</div><div class="lbl">build tools</div></div>
+          <div class="stat"><div class="num">5</div><div class="lbl">screens</div></div>
+          <div class="stat"><div class="num">34/34</div><div class="lbl">UI checks passed</div></div>
+          <div class="stat"><div class="num">1</div><div class="lbl">command to run</div></div>
+        </div>
+        <div class="grid-2 anim d4">
+          <div class="card good">
+            <h3>✓ Verified behaviour</h3>
+            <p>Feed render, filters, search, detail modal, report form, upvote, sign in/out, admin queue, edit modal, and role blocking — all exercised automatically against the running server.</p>
+          </div>
+          <div class="card accent">
+            <h3>✓ Bugs fixed on the way</h3>
+            <p>A component used without being imported (crashed the home feed), escaped markup printing as text, and a set of CSS classes that were referenced but never defined.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · CLOSE -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">SUMMARY</div>
+        <h2 class="anim d2">In one breath</h2>
+        <p class="sub anim d3" style="max-width: 880px">
+          <strong>One HTML file, one stylesheet, thirteen JavaScript modules.</strong>
+          The browser loads them directly, so there is no compiler and no bundler.
+          A hash router decides which screen to paint; every screen keeps a
+          <span class="mono">state</span> object and repaints itself from it; one
+          <span class="mono">fetch</span> wrapper attaches the login token; and a single set of
+          CSS variables controls the entire look.
+        </p>
+        <div class="flow anim d4">
+          <div class="step active-box">
+            <div class="k">Result</div>
+            <div class="v">Simple to read</div>
+            <div class="d">no hidden machinery</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="step">
+            <div class="k">Result</div>
+            <div class="v">Fast to run</div>
+            <div class="d">nothing to compile</div>
+          </div>
+          <span class="arrow">→</span>
+          <div class="step">
+            <div class="k">Result</div>
+            <div class="v">Easy to demo</div>
+            <div class="d">one command, one port</div>
+          </div>
+        </div>
+        <p class="sub anim d5" style="margin-top: 30px; color: var(--green)">
+          Thank you — happy to walk through the live interface.
         </p>
       </section>
     </main>
@@ -360,7 +742,7 @@
       <button id="prev">← Prev</button>
       <button id="play" class="primary">Pause</button>
       <button id="next">Next →</button>
-      <span class="count" id="count">1 / 4</span>
+      <span class="count" id="count">1 / 11</span>
     </div>
 
     <script>
@@ -368,7 +750,9 @@
       const progress = document.getElementById('progress');
       const count = document.getElementById('count');
       const playBtn = document.getElementById('play');
-      let i = 0, playing = true, timer = null;
+      let i = 0,
+        playing = true,
+        timer = null;
 
       function render() {
         scenes.forEach((s, idx) => s.classList.toggle('active', idx === i));
@@ -378,9 +762,17 @@
       function tick() {
         clearTimeout(timer);
         if (!playing) return;
-        timer = setTimeout(() => { i = (i + 1) % scenes.length; render(); tick(); }, Number(scenes[i].dataset.ms) || 8000);
+        timer = setTimeout(() => {
+          i = (i + 1) % scenes.length;
+          render();
+          tick();
+        }, Number(scenes[i].dataset.ms) || 9000);
       }
-      function go(n) { i = (n + scenes.length) % scenes.length; render(); tick(); }
+      function go(n) {
+        i = (n + scenes.length) % scenes.length;
+        render();
+        tick();
+      }
 
       document.getElementById('prev').onclick = () => go(i - 1);
       document.getElementById('next').onclick = () => go(i + 1);
@@ -392,7 +784,10 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') go(i + 1);
         if (e.key === 'ArrowLeft') go(i - 1);
-        if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+        if (e.key === ' ') {
+          e.preventDefault();
+          playBtn.click();
+        }
       });
       render();
       tick();
