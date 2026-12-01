@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPin Motion Graphics</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #FCFAF7; /* Cotton-paper background */
+            font-family: 'Source Sans 3', sans-serif;
+        }
+        #canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+        }
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: #1C211E; /* Forest-charcoal */
+            text-align: center;
+            z-index: 5;
+        }
+        .title { font-size: 3rem; font-weight: bold; margin-bottom: 10px; }
+        .subtitle { font-size: 1.5rem; opacity: 0.8; }
+        
+        /* Simple CSS animations for the motion graphics */
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .card {
+            position: absolute;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideIn 1s ease-out forwards;
+            border: 1px solid #B84A27; /* Burnt rust accent */
+            z-index: 10;
+            pointer-events: none;
+        }
+        .card.issue { top: 20%; left: 10%; animation-delay: 1s; }
+        .card.map { top: 20%; right: 10%; animation-delay: 1.5s; }
+        .card.admin { bottom: 20%; left: 10%; animation-delay: 2s; }
+        .card.vote { bottom: 20%; right: 10%; animation-delay: 2.5s; animation: pulse 2s infinite; }
+        
+        .dot {
+            position: absolute; width: 15px; height: 15px; border-radius: 50%;
+            background-color: #B84A27;
+            animation: pulse 1.5s infinite;
+            z-index: 3;
+        }
+        .dot1 { top: 40%; left: 30%; animation-delay: 0.5s; }
+        .dot2 { top: 50%; left: 50%; animation-delay: 1s; }
+        .dot3 { top: 60%; left: 70%; animation-delay: 1.5s; }
+        
+        .line {
+            position: absolute;
+            background: #B84A27;
+            height: 2px;
+            transform-origin: left;
+            animation: draw 2s ease-in-out forwards;
+            z-index: 2;
+        }
+        .line1 { top: 45%; left: 37%; width: 13%; animation-delay: 0.5s; transform: rotate(15deg); }
+        .line2 { top: 55%; left: 57%; width: 13%; animation-delay: 1s; transform: rotate(-15deg); }
+        
+        @keyframes draw {
+            from { width: 0; opacity: 0; }
+            to { width: var(--w, 100%); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <div class="title">CivicPin</div>
+        <div class="subtitle">Easy way to report and fix local issues</div>
+    </div>
+
+    <!-- Motion Graphics Elements -->
+    <div class="dot dot1"></div>
+    <div class="dot dot2"></div>
+    <div class="dot dot3"></div>
+    
+    <div class="line line1" style="--w: 13%;"></div>
+    <div class="line line2" style="--w: 13%;"></div>
+
+    <!-- Feature Cards -->
+    <div class="card issue">
+        <h3>1. Report</h3>
+        <p>Citizen takes a photo and pins it.</p>
+    </div>
+    <div class="card map">
+        <h3>2. Map</h3>
+        <p>See the issue on the live map.</p>
+    </div>
+    <div class="card admin">
+        <h3>3. Admin</h3>
+        <p>Officials fix the problem fast.</p>
+    </div>
+    <div class="card vote">
+        <h3>4. Upvote</h3>
+        <p>Community helps prioritize.</p>
+    </div>
+
+    <script>
+        // Simple canvas background animation (optional, easy code)
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+        function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let particles = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 3 + 1;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > w) this.vx *= -1;
+                if (this.y < 0 || this.y > h) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#B84A27'; // Accent color
+                ctx.fill();
+            }
+        }
+        for(let i=0; i<30; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.globalAlpha = 0.2; // Soft background
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+</html>
