@@ -239,6 +239,27 @@ async function addComment(issueId, comment) {
   return issue;
 }
 
+async function deleteComment(issueId, commentId) {
+  if (getIsMongoConnected()) {
+    if (!isValidObjectId(issueId)) return null;
+    const issue = await Issue.findById(issueId);
+    if (!issue) return null;
+    const before = issue.comments.length;
+    issue.comments = issue.comments.filter((c) => String(c._id) !== String(commentId));
+    if (issue.comments.length === before) return null;
+    await issue.save();
+    return issue.toObject();
+  }
+  const issue = memoryDb.issues.find((i) => String(i._id) === String(issueId));
+  if (!issue) return null;
+  const before = issue.comments.length;
+  issue.comments = issue.comments.filter((c) => String(c._id) !== String(commentId));
+  if (issue.comments.length === before) return null;
+  issue.updatedAt = new Date().toISOString();
+  saveLocalDb();
+  return issue;
+}
+
 async function updateIssueAdmin(issueId, updates, adminName) {
   const { status, priority, department, resolutionNote } = updates;
   if (getIsMongoConnected()) {
@@ -304,6 +325,7 @@ module.exports = {
   createIssue,
   toggleUpvote,
   addComment,
+  deleteComment,
   updateIssueAdmin,
   deleteIssue,
 };

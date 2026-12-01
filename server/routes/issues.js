@@ -5,6 +5,7 @@ const {
   createIssue,
   toggleUpvote,
   addComment,
+  deleteComment,
   updateIssueAdmin,
   deleteIssue,
 } = require('../data/store');
@@ -128,6 +129,17 @@ router.post('/:id/comments', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('[Issues/Comment]', err);
     return res.status(500).json({ error: 'Failed to add comment.' });
+  }
+});
+
+router.delete('/:id/comments/:commentId', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const issue = await deleteComment(req.params.id, req.params.commentId);
+    if (!issue) return res.status(404).json({ error: 'Issue or comment not found.' });
+    return res.json({ issue });
+  } catch (err) {
+    console.error('[Issues/DeleteComment]', err);
+    return res.status(500).json({ error: 'Failed to delete comment.' });
   }
 });
 
