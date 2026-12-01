@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CivicPin — Frontend Presentation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #090d12;
+        --card: #121822;
+        --border: rgba(255, 255, 255, 0.12);
+        --ink: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --warm: #f97316;
+        --green: #10b981;
+      }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .mono { font-family: 'JetBrains Mono', monospace; }
+
+      .progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), var(--warm));
+        z-index: 30;
+        transition: width 0.25s linear;
+      }
+
+      .glow {
+        position: fixed;
+        width: 520px;
+        height: 520px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.2;
+        pointer-events: none;
+        animation: float 10s ease-in-out infinite alternate;
+      }
+      .g1 { background: var(--accent); top: -150px; left: -120px; }
+      .g2 { background: var(--warm); bottom: -160px; right: -120px; animation-delay: -4s; }
+
+      @keyframes float {
+        from { transform: translate(0, 0); }
+        to { transform: translate(50px, 35px); }
+      }
+
+      .stage { position: relative; flex: 1; z-index: 2; }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 36px 56px 96px;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(24px) scale(0.98);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+      .scene.active { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+
+      .anim {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.5s ease, transform 0.5s ease;
+      }
+      .scene.active .anim { opacity: 1; transform: translateY(0); }
+      .scene.active .d1 { transition-delay: 0.1s; }
+      .scene.active .d2 { transition-delay: 0.25s; }
+      .scene.active .d3 { transition-delay: 0.4s; }
+      .scene.active .d4 { transition-delay: 0.55s; }
+      .scene.active .d5 { transition-delay: 0.7s; }
+
+      .badge {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        font-size: clamp(42px, 6vw, 76px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        text-align: center;
+        line-height: 1.05;
+      }
+
+      h2 {
+        font-size: clamp(30px, 4vw, 48px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        text-align: center;
+        line-height: 1.12;
+      }
+
+      .sub {
+        font-size: clamp(16px, 1.8vw, 20px);
+        color: var(--muted);
+        text-align: center;
+        max-width: 700px;
+        margin-top: 14px;
+        line-height: 1.5;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        max-width: 940px;
+        margin-top: 32px;
+      }
+
+      .card {
+        background: rgba(18, 24, 34, 0.9);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 22px 24px;
+      }
+      .card.accent { border-color: rgba(56, 189, 248, 0.5); }
+
+      .card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+      .card p { font-size: 14px; color: var(--muted); line-height: 1.55; }
+
+      .flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 36px;
+        flex-wrap: wrap;
+        max-width: 1060px;
+      }
+
+      .step {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px 20px;
+        min-width: 180px;
+        text-align: center;
+      }
+      .step.active-box {
+        border-color: var(--accent);
+        background: rgba(56, 189, 248, 0.1);
+      }
+      .step .k {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--warm);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .step.active-box .k { color: var(--accent); }
+      .step .v { font-size: 15px; font-weight: 700; }
+      .step .d { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+      .arrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 22px;
+        color: var(--accent);
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 0.35; transform: translateX(0); }
+        50% { opacity: 1; transform: translateX(4px); }
+      }
+
+      .controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(18, 24, 34, 0.92);
+        border: 1px solid var(--border);
+        padding: 10px 16px;
+        border-radius: 999px;
+      }
+
+      button {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #090d12;
+      }
+
+      .count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        color: var(--muted);
+        margin-left: 6px;
+      }
+
+      @media (max-width: 800px) {
+        .grid-2 { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+
+    <main class="stage">
+      <!-- SCENE 1: FRONTEND INTRO -->
+      <section class="scene active" data-ms="8000">
+        <div class="badge anim d1">CIVICPIN · FRONTEND ARCHITECTURE</div>
+        <h1 class="anim d2"><span style="color: var(--accent)">React 18</span> + Vite Frontend</h1>
+        <p class="sub anim d3">
+          A fast, responsive, editorial-style civic bulletin built with React, Tailwind CSS, React Router, and interactive Leaflet maps.
+        </p>
+        <div class="flow anim d4">
+          <div class="step active-box">
+            <div class="k">MY PART (FRONTEND)</div>
+            <div class="v">React SPA (client/)</div>
+            <div class="d">Pages, Modals, Map &amp; State</div>
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="step">
+            <div class="k">Backend</div>
+            <div class="v">Express REST API</div>
+          </div>
+          <span class="arrow">⇄</span>
+          <div class="step">
+            <div class="k">DBMS</div>
+            <div class="v">MongoDB</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: PAGES & ROUTING -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">01 · PAGES &amp; USER EXPERIENCE</div>
+        <h2 class="anim d2">Three Clean Views with React Router</h2>
+        <div class="grid-2">
+          <div class="card accent anim d2">
+            <h3>📰 Home Feed (<span class="mono">HomePage.jsx</span>)</h3>
+            <p>Browse local issues, filter by status or category, search by street, sort by upvotes, and toggle the Leaflet street map.</p>
+          </div>
+          <div class="card accent anim d3">
+            <h3>🛡️ Admin Console (<span class="mono">AdminDashboard.jsx</span>)</h3>
+            <p>Operations table with photo previews, inline status dropdown, official notes, comment viewer, and delete controls.</p>
+          </div>
+          <div class="card anim d4">
+            <h3>🔑 Role-Based Auth (<span class="mono">AuthPage.jsx</span>)</h3>
+            <p>Dedicated Citizen &amp; Admin sign-in tabs with one-click demo fill and persistent JWT session via <span class="mono">AuthContext</span>.</p>
+          </div>
+          <div class="card anim d5">
+            <h3>📍 Interactive Modals</h3>
+            <p><span class="mono">ReportModal</span> for photo + location pin submission, and <span class="mono">IssueDetailModal</span> for full status timeline &amp; comments.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: STATE & API INTEGRATION -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">02 · LIVE INTERACTIVITY</div>
+        <h2 class="anim d2">Real-Time UI Updates &amp; API Client</h2>
+        <div class="grid-2">
+          <div class="card anim d2">
+            <h3>⬆️ Instant Upvote Re-Sorting</h3>
+            <p>Clicking upvote calls <span class="mono">POST /api/issues/:id/upvote</span> and immediately re-sorts the feed by priority.</p>
+          </div>
+          <div class="card anim d3">
+            <h3>🗺️ Leaflet Street Map (<span class="mono">IssueMap.jsx</span>)</h3>
+            <p>Color-coded pins (Open, In Progress, Resolved) on OpenStreetMap tiles with clickable popups.</p>
+          </div>
+          <div class="card anim d4">
+            <h3>🔌 Centralized API Helper (<span class="mono">api/client.js</span>)</h3>
+            <p>Automatically attaches the JWT Bearer token, disables stale caching (<span class="mono">no-store</span>), and surfaces clean error messages.</p>
+          </div>
+          <div class="card anim d5">
+            <h3>📱 Responsive Design</h3>
+            <p>Clean typography (<span class="mono">Newsreader</span> + <span class="mono">Source Sans 3</span>) that adapts smoothly across desktop and mobile screens.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: LIVE DEMO FLOW -->
+      <section class="scene" data-ms="9000">
+        <div class="badge anim d1">03 · USER JOURNEY</div>
+        <h2 class="anim d2">From Citizen Report to Live Map Pin</h2>
+        <div class="flow">
+          <div class="step active-box anim d2">
+            <div class="k">1. Open Modal</div>
+            <div class="v">Report Issue</div>
+            <div class="d">Photo + Address</div>
+          </div>
+          <span class="arrow anim d2">→</span>
+          <div class="step active-box anim d3">
+            <div class="k">2. Submit</div>
+            <div class="v">apiRequest()</div>
+            <div class="d">Multipart FormData</div>
+          </div>
+          <span class="arrow anim d3">→</span>
+          <div class="step active-box anim d4">
+            <div class="k">3. State Update</div>
+            <div class="v">Feed + Map</div>
+            <div class="d">Instant re-render</div>
+          </div>
+          <span class="arrow anim d4">→</span>
+          <div class="step anim d5">
+            <div class="k">4. Track</div>
+            <div class="v">Live Timeline</div>
+            <div class="d">Comments &amp; Status</div>
+          </div>
+        </div>
+        <p class="sub anim d5" style="margin-top: 28px; color: var(--green)">
+          Thank you! Ready to walk through the live interface.
+        </p>
+      </section>
+    </main>
+
+    <div class="controls">
+      <button id="prev">← Prev</button>
+      <button id="play" class="primary">Pause</button>
+      <button id="next">Next →</button>
+      <span class="count" id="count">1 / 4</span>
+    </div>
+
+    <script>
+      const scenes = Array.from(document.querySelectorAll('.scene'));
+      const progress = document.getElementById('progress');
+      const count = document.getElementById('count');
+      const playBtn = document.getElementById('play');
+      let i = 0, playing = true, timer = null;
+
+      function render() {
+        scenes.forEach((s, idx) => s.classList.toggle('active', idx === i));
+        count.textContent = `${i + 1} / ${scenes.length}`;
+        progress.style.width = `${((i + 1) / scenes.length) * 100}%`;
+      }
+      function tick() {
+        clearTimeout(timer);
+        if (!playing) return;
+        timer = setTimeout(() => { i = (i + 1) % scenes.length; render(); tick(); }, Number(scenes[i].dataset.ms) || 8000);
+      }
+      function go(n) { i = (n + scenes.length) % scenes.length; render(); tick(); }
+
+      document.getElementById('prev').onclick = () => go(i - 1);
+      document.getElementById('next').onclick = () => go(i + 1);
+      playBtn.onclick = () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+        playing ? tick() : clearTimeout(timer);
+      };
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') go(i + 1);
+        if (e.key === 'ArrowLeft') go(i - 1);
+        if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+      });
+      render();
+      tick();
+    </script>
+  </body>
+</html>
